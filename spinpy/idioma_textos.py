@@ -512,8 +512,8 @@ EN = {
         'Language changed. Results already computed are kept.',
     'La vista se recalcula al mover un deslizador; la medida solo al pulsar Medir. Misma semilla, asi que la vista previa es una version gruesa de lo que se medira.\nEl coste crece con el CUBO del lado: medido aqui, 64³ tarda 5 s, 128³ 31 s y 256³ 263 s con 1.5 GB. Por encima de ~96 vox conviene quitar la actualizacion automatica.':
         'The view is recomputed when you move a slider; the measurement only when you press Measure. Same seed, so the preview is a coarse version of what will be measured.\nCost grows with the CUBE of the side: measured here, 64³ takes 5 s, 128³ 31 s and 256³ 263 s with 1.5 GB. Above ~96 vox it is worth turning off the automatic update.',
-    'Lanza los cuatro metodos disponibles a la vez, con una barra de\nprogreso por metodo, y al terminar los compara lado a lado con\nsus metricas frente al VOI para que elijas con cual seguir.\n\nDesde ahi se pueden generar ademas N replicas del elegido,\nidenticas o con variacion en las metricas que marques.':
-        'Runs the four available methods at once, with one progress bar\nper method, and compares them side by side at the end with\ntheir metrics against the VOI so you can choose which to keep.\n\nFrom there you can also generate N replicates of the chosen one,\nidentical or varying in the metrics you tick.',
+    'Lanza los metodos de la familia activa a la vez, con una barra\nde progreso por metodo, y al terminar los compara lado a lado\ncon su estructura 3D y sus metricas frente al VOI para que\nelijas con cual seguir. Con «Todas», la misma comparativa se\nrepite en una pestana por familia y se elige un metodo en cada\nuna.\n\nDesde ahi se pueden generar ademas N replicas del elegido,\nidenticas o con variacion en las metricas que marques.':
+        'Runs the methods of the active family at once, with one progress\nbar per method, and compares them side by side at the end with\ntheir 3D structure and metrics against the VOI so you can choose\nwhich to keep. With "All", the same comparison is repeated in one\ntab per family and one method is chosen in each.\n\nFrom there you can also generate N replicates of the chosen one,\nidentical or varying in the metrics you tick.',
     'Malla volumetrica para ParaView o pyvista. Lleva la calidad y el\nvolumen de cada elemento, para localizar los degenerados antes de\nmandar la malla a un solver.':
         'Volumetric mesh for ParaView or pyvista. It carries the quality\nand volume of each element, so degenerate ones can be found\nbefore the mesh goes to a solver.',
     'Oclusion ambiental: oscurece los huecos donde una trabecula pasa\npor detras de otra. Sin ella la marana se lee plana y no se sabe\nque esta delante.\n\nEs un efecto de RENDER. No toca ninguna medida. Desmarcala si el\nequipo va lento o si el driver de video la dibuja mal.':
@@ -2448,4 +2448,26 @@ EN = {
         'FEM engine: brick and TET10, linear and nonlinear. Distributed only through conda-forge; not installed with pip.',
     'Librerias':
         'Libraries',
+    '<b>Ajustando el VOI con {n} metodos en {k} familias.</b>':
+        '<b>Fitting the VOI with {n} methods in {k} families.</b>',
+    '<b>Elige con que ajuste seguir en cada familia.</b> El resto se descarta.':
+        '<b>Choose which fit to continue with in each family.</b> The rest are discarded.',
+    'Generar replicas':
+        'Generate replicates',
+    'Las familias se ajustan una detras de otra.':
+        'The families are fitted one after another.',
+    'Marca con que ajuste quieres seguir en {f}.':
+        'Select which fit you want to continue with in {f}.',
+    'Usar el seleccionado de cada familia':
+        'Use the selected one of each family',
+    'corriendo':
+        'running',
+    'en curso':
+        'in progress',
+    'mejor error':
+        'best error',
+    'sin resultado':
+        'no result',
+    'terminada':
+        'finished',
 }

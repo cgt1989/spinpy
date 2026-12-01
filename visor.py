@@ -4477,9 +4477,12 @@ class Visor(QtWidgets.QMainWindow):
 
         self.btn_todos = QtWidgets.QPushButton("Ajustar con TODOS los metodos…")
         self.btn_todos.setToolTip(
-            "Lanza los cuatro metodos disponibles a la vez, con una barra de\n"
-            "progreso por metodo, y al terminar los compara lado a lado con\n"
-            "sus metricas frente al VOI para que elijas con cual seguir.\n\n"
+            "Lanza los metodos de la familia activa a la vez, con una barra\n"
+            "de progreso por metodo, y al terminar los compara lado a lado\n"
+            "con su estructura 3D y sus metricas frente al VOI para que\n"
+            "elijas con cual seguir. Con «Todas», la misma comparativa se\n"
+            "repite en una pestana por familia y se elige un metodo en cada\n"
+            "una.\n\n"
             "Desde ahi se pueden generar ademas N replicas del elegido,\n"
             "identicas o con variacion en las metricas que marques.")
         self.btn_todos.clicked.connect(self.ajustar_todos)
@@ -6833,33 +6836,37 @@ class Visor(QtWidgets.QMainWindow):
             m_voi = morfometria(self.VOI, self.VOI_spacing)
             self.m_voi = m_voi
 
-        # Una ventana por familia activa, una detras de otra. Cada familia
-        # tiene sus propios metodos, y compararlos en la misma ventana
-        # mezclaria errores de dos espacios de busqueda distintos.
-        for f in self._familias():
-            self._activar(f)
-            d = DialogoMetodos(self.VOI, self.VOI_spacing, m_voi, self,
-                               semilla=int(self.spin_semilla.value()),
-                               num_waves=int(self.sl["nw"].valor()),
-                               registro=REGISTROS[f])
-            if d.exec_() != QtWidgets.QDialog.Accepted or d.elegido is None:
-                self.statusBar().showMessage(_("Ajuste comparado cancelado."))
-                continue
+        # UNA ventana con todas las familias activas, una pestana por familia.
+        # Cada familia tiene sus propios metodos y su error se calcula en su
+        # propio espacio de busqueda, asi que NO se compara entre familias:
+        # se elige un metodo por familia.
+        fams = self._familias()
+        d = DialogoMetodos(self.VOI, self.VOI_spacing, m_voi, self,
+                           semilla=int(self.spin_semilla.value()),
+                           num_waves=int(self.sl["nw"].valor()),
+                           registros={f: REGISTROS[f] for f in fams})
+        if d.exec_() != QtWidgets.QDialog.Accepted or not d.elegidos:
+            self.statusBar().showMessage(_("Ajuste comparado cancelado."))
+            return
 
+        for f in fams:
+            elegido = d.elegidos.get(f)
+            if elegido is None:         # todos sus metodos fallaron
+                continue
             # Se reutiliza la misma ruta que el ajuste sencillo: coloca los
             # deslizadores sin regenerar, fija la R del ajuste y rellena la
             # tabla con las metricas del propio resultado, no con unas nuevas.
-            self._ajuste_listo(d.elegido)
+            self._ajuste_listo(elegido)
             self._res[self._clave_res("ajuste_comparado")] = {
-                "elegido": d.elegido["metodo"],
+                "elegido": elegido["metodo"],
                 "comparativa": [
                     {k: v for k, v in fl.items() if np.isscalar(v) or v is None}
                     for fl in comparar_resultados(
-                        [r for r in d.resultados.values()], m_voi)],
+                        list(d.resultados[f].values()), m_voi)],
             }
-            if d.replicas:
-                self._guardar_replicas(d.replicas, d.elegido)
-        self._activar(self._familias()[0])
+            if d.replicas.get(f):
+                self._guardar_replicas(d.replicas[f], elegido)
+        self._activar(fams[0])
 
     def _guardar_replicas(self, rep, elegido):
         """Vuelca las replicas a CSV y resume la dispersion lograda."""
