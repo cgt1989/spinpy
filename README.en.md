@@ -7,12 +7,12 @@
 </p>
 
 <p align="center">
-  <img alt="version V2.6.0" src="https://img.shields.io/badge/version-V2.6.0-e8a33d">
+  <img alt="version V2.7.0" src="https://img.shields.io/badge/version-V2.7.0-e8a33d">
   <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white">
   <img alt="Windows" src="https://img.shields.io/badge/executable-Windows%2064--bit-0078d6?logo=windows&logoColor=white">
   <img alt="Code MIT" src="https://img.shields.io/badge/code-MIT-2ea44f">
   <img alt="Executable GPL-3.0" src="https://img.shields.io/badge/executable-GPL--3.0-8a8a8a">
-  <img alt="Verification: 37 blocks" src="https://img.shields.io/badge/verification-37%20blocks-5b6b7f">
+  <img alt="Verification: 38 blocks" src="https://img.shields.io/badge/verification-38%20blocks-5b6b7f">
   <img alt="Interface ES/EN" src="https://img.shields.io/badge/interface-ES%20%7C%20EN-5b6b7f">
   <img alt="Built with Claude (vibecoding)" src="https://img.shields.io/badge/built%20with-Claude%20(vibecoding)-d97757?logo=claude&logoColor=white">
 </p>
@@ -346,6 +346,16 @@ pip install -e ".[todo]"       # everything
 it the solver falls back to conjugate gradient with Jacobi, which does not
 converge with the 10⁻⁶ contrast between bone and void.
 
+**From the interface itself.** The **Install libraries…** button in the top
+bar installs with `pip`, in the same Python that runs spinpy, the level-set
+foam family (morphoGen) and the NGSolve, scikit-fem and SfePy FEM engines, and
+makes them available without a restart. It asks for confirmation before
+installing morphoGen because of its GPL licence and warns when SfePy would
+have to be compiled. FEniCSx is distributed only through conda-forge, so it is
+listed with its `conda` command but not installed from there. The Windows
+executable cannot install libraries (it has no `pip` inside): it ships NGSolve
+and scikit-fem, and for the rest spinpy must be installed with Python.
+
 ---
 
 ## Usage
@@ -462,7 +472,7 @@ macOS with 3.13), and building the installer requires it to pass. Each run
 stores as an artifact the tolerance log and the exact environment
 (`pip freeze`) it was measured with.
 
-37 blocks with tolerances **declared before measuring**: topology, SMI,
+38 blocks with tolerances **declared before measuring**: topology, SMI,
 thickness, mechanics, Pistoia, TIFF stacks, curvature, Ellipsoid Factor,
 *dual-lattice*, *level-set foam*, provenance, objective function, MIL sampling, report, von
 Mises surface layer, user-chosen loads and supports… A failure here is a finding, not a bug in the suite.

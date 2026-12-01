@@ -65,22 +65,42 @@ class HiloMetodo(QtCore.QThread):
 
 
 class DialogoMetodos(DialogoAjustable):
-    """Ventana de ajuste comparado. Devuelve el resultado elegido."""
+    """Ventana de ajuste comparado de una o varias familias.
+
+    Con una sola familia es la ventana de siempre: una columna por metodo, con
+    su estructura en 3D y debajo las metricas frente al VOI y el error. Con
+    varias (el modo «Todas») la misma comparativa se repite en una pestana por
+    familia, y se elige un metodo por familia. Los metodos de UNA familia
+    corren a la vez; las familias van una detras de otra, para no multiplicar
+    los hilos que compiten por el GIL y por la memoria.
+
+    Resultados: `resultados[familia][metodo]`, `elegidos[familia]` y, si se
+    pidieron, `replicas[familia]`.
+    """
 
     def __init__(self, VOI, spacing, m_voi, parent=None, semilla=20260720,
-                 num_waves=700, claves=None, registro=None):
+                 num_waves=700, claves=None, registro=None, registros=None):
         super().__init__(parent)
         self.setWindowTitle(_("Ajustar con todos los metodos"))
         self.resize(1180, 780)
         self.VOI, self.spacing, self.m_voi = VOI, spacing, m_voi
-        # El registro de la FAMILIA que se ajusta. Por omision el del
-        # spinodoide, que es lo que esta ventana hizo siempre.
-        self.registro = registro if registro is not None else REGISTRO
-        self.claves = list(claves or self.registro.keys())
-        self.resultados = {}
-        self.elegido = None
-        self.replicas = None
+        # `registros` = {familia: registro}. Por omision, una sola familia: la
+        # de `registro` (el del spinodoide, que es lo que esta ventana hizo
+        # siempre).
+        if registros is None:
+            reg = registro if registro is not None else REGISTRO
+            fam = next(iter(reg.values())).get("familia", "spinodoide")
+            registros = {fam: reg}
+        self.registros = dict(registros)
+        self.familias = list(self.registros)
+        self.claves = {f: list(claves or r.keys())
+                       for f, r in self.registros.items()}
+        self.resultados = {f: {} for f in self.familias}
+        self.elegidos = {}
+        self.replicas = {}
         self._hilos = {}
+        self._semilla, self._num_waves = semilla, num_waves
+        self._familia_en_curso = -1
 
         self.pila = QtWidgets.QStackedWidget()
         lay = QtWidgets.QVBoxLayout(self)
@@ -89,14 +109,32 @@ class DialogoMetodos(DialogoAjustable):
         self.pila.addWidget(self._pagina_progreso())
         self.pila.addWidget(QtWidgets.QWidget())     # la comparativa, al final
 
-        for c in self.claves:
-            h = HiloMetodo(c, VOI, spacing, m_voi,
-                           {"semilla": semilla, "num_waves": num_waves},
-                           registro=self.registro)
-            h.avance.connect(self._avance)
-            h.listo.connect(self._listo)
-            h.fallo.connect(self._fallo)
-            self._hilos[c] = h
+        self._lanzar_siguiente_familia()
+
+    def _etiqueta_familia(self, fam):
+        from spinpy.familias import etiqueta
+        from spinpy.idioma import idioma
+        return etiqueta(fam, idioma())
+
+    def _lanzar_siguiente_familia(self):
+        self._familia_en_curso += 1
+        if self._familia_en_curso >= len(self.familias):
+            return
+        fam = self.familias[self._familia_en_curso]
+        reg = self.registros[fam]
+        self.etiquetas_fam[fam].setText(
+            "<span style='color:#1a7f37'>%s</span>" % _("en curso"))
+        for c in self.claves[fam]:
+            h = HiloMetodo(c, self.VOI, self.spacing, self.m_voi,
+                           {"semilla": self._semilla,
+                            "num_waves": self._num_waves},
+                           registro=reg)
+            h.avance.connect(
+                lambda c_, i, n, e, f=fam: self._avance(f, c_, i, n, e))
+            h.listo.connect(lambda c_, r, f=fam: self._listo(f, c_, r))
+            h.fallo.connect(lambda c_, tb, f=fam: self._fallo(f, c_, tb))
+            self._hilos[(fam, c)] = h
+            self.etiquetas[(fam, c)].setText(_("corriendo"))
             h.start()
 
     # -- fase 1: progreso ---------------------------------------------------
@@ -104,35 +142,57 @@ class DialogoMetodos(DialogoAjustable):
     def _pagina_progreso(self):
         w = QtWidgets.QWidget()
         lay = QtWidgets.QVBoxLayout(w)
+        n = sum(len(c) for c in self.claves.values())
         t = QtWidgets.QLabel(
             _("<b>Ajustando el VOI con {n} metodos a la vez.</b>").format(
-                n=len(self.claves)))
+                n=n) if len(self.familias) == 1 else
+            _("<b>Ajustando el VOI con {n} metodos en {k} familias.</b>"
+              ).format(n=n, k=len(self.familias)))
         lay.addWidget(t)
         nota = QtWidgets.QLabel(_(
             "Corren en hilos y comparten memoria, asi que el reparto de CPU "
             "no es perfecto: juntos tardan algo menos que en serie, no la "
             "cuarta parte. El desempate mecanico es el mas lento con "
             "diferencia, porque homogeneiza cada finalista."))
+        if len(self.familias) > 1:
+            nota.setText(nota.text() + " " + _(
+                "Las familias se ajustan una detras de otra."))
         nota.setWordWrap(True)
         nota.setStyleSheet("color:#666; font-size:10px;")
         lay.addWidget(nota)
 
-        self.barras, self.etiquetas = {}, {}
+        self.barras, self.etiquetas, self.etiquetas_fam = {}, {}, {}
         rej = QtWidgets.QGridLayout()
-        for i, c in enumerate(self.claves):
-            m = self.registro[c]
-            n = QtWidgets.QLabel("<b>%s</b>" % m["etiqueta"])
-            n.setToolTip(m["descripcion"])
-            b = QtWidgets.QProgressBar()
-            b.setRange(0, max(1, m["n_eval"]))
-            b.setFormat("%p%")
-            e = QtWidgets.QLabel(_("en cola"))
-            e.setStyleSheet("color:#666;")
-            rej.addWidget(n, i, 0)
-            rej.addWidget(b, i, 1)
-            rej.addWidget(e, i, 2)
-            rej.setColumnStretch(1, 1)
-            self.barras[c], self.etiquetas[c] = b, e
+        fila = 0
+        for fam in self.familias:
+            # La familia SIEMPRE se nombra: los metodos de dos familias se
+            # llaman igual («Rapido (A+B)») y sin esto no se sabria de cual es
+            # cada fila.
+            cab = QtWidgets.QLabel("<b>%s</b>" % self._etiqueta_familia(fam))
+            cab.setStyleSheet("font-size:13px; padding-top:6px;")
+            ef = QtWidgets.QLabel(_("en cola") if len(self.familias) > 1
+                                  else "")
+            ef.setStyleSheet("color:#666;")
+            rej.addWidget(cab, fila, 0)
+            rej.addWidget(ef, fila, 2)
+            self.etiquetas_fam[fam] = ef
+            fila += 1
+            for c in self.claves[fam]:
+                m = self.registros[fam][c]
+                n_ = QtWidgets.QLabel(m["etiqueta"])
+                n_.setToolTip(m["descripcion"])
+                n_.setContentsMargins(14, 0, 0, 0)
+                b = QtWidgets.QProgressBar()
+                b.setRange(0, max(1, m["n_eval"]))
+                b.setFormat("%p%")
+                e = QtWidgets.QLabel(_("en cola"))
+                e.setStyleSheet("color:#666;")
+                rej.addWidget(n_, fila, 0)
+                rej.addWidget(b, fila, 1)
+                rej.addWidget(e, fila, 2)
+                self.barras[(fam, c)], self.etiquetas[(fam, c)] = b, e
+                fila += 1
+        rej.setColumnStretch(1, 1)
         lay.addLayout(rej)
         lay.addStretch(1)
 
@@ -144,40 +204,48 @@ class DialogoMetodos(DialogoAjustable):
         lay.addLayout(f)
         return w
 
-    def _avance(self, clave, i, n, etapa):
-        b = self.barras[clave]
+    def _avance(self, fam, clave, i, n, etapa):
+        b = self.barras[(fam, clave)]
         if n and b.maximum() != n:
             b.setRange(0, n)
         b.setValue(i)
-        self.etiquetas[clave].setText("etapa %s — %d/%d" % (etapa, i, n))
+        self.etiquetas[(fam, clave)].setText(
+            "etapa %s — %d/%d" % (etapa, i, n))
 
-    def _listo(self, clave, r):
-        self.resultados[clave] = r
-        b = self.barras[clave]
+    def _listo(self, fam, clave, r):
+        self.resultados[fam][clave] = r
+        b = self.barras[(fam, clave)]
         b.setValue(b.maximum())
-        self.etiquetas[clave].setText(
+        self.etiquetas[(fam, clave)].setText(
             "<span style='color:#1a7f37'>listo — error %.5f, %.0f s</span>"
             % (r["error"], r["tiempo_s"]))
-        self._quizas_terminar()
+        self._quizas_terminar(fam)
 
-    def _fallo(self, clave, tb):
-        self.resultados[clave] = {"metodo": clave, "fallo": tb.strip().split("\n")[-1]}
-        self.etiquetas[clave].setText(
+    def _fallo(self, fam, clave, tb):
+        self.resultados[fam][clave] = {
+            "metodo": clave, "fallo": tb.strip().split("\n")[-1]}
+        self.etiquetas[(fam, clave)].setText(
             "<span style='color:#b62324'>fallo</span>")
-        self.barras[clave].setValue(0)
-        self._quizas_terminar()
+        self.barras[(fam, clave)].setValue(0)
+        self._quizas_terminar(fam)
 
-    def _quizas_terminar(self):
-        if len(self.resultados) < len(self.claves):
+    def _quizas_terminar(self, fam):
+        if len(self.resultados[fam]) < len(self.claves[fam]):
             return
-        ok = [r for r in self.resultados.values() if not r.get("fallo")]
-        if not ok:
+        self.etiquetas_fam[fam].setText(
+            "<span style='color:#1a7f37'>%s</span>" % _("terminada"))
+        # Las familias corren en orden: la que acaba de terminar es la que
+        # estaba en curso. Si quedan otras, se lanza la siguiente.
+        if self._familia_en_curso + 1 < len(self.familias):
+            self._lanzar_siguiente_familia()
+            return
+        todos = [r for f in self.familias
+                 for r in self.resultados[f].values()]
+        if not any(not r.get("fallo") for r in todos):
             QtWidgets.QMessageBox.critical(
                 self, _("Ningun metodo termino"),
                 _("Los {n} metodos fallaron. El primero dice:\n\n{msg}"
-                  ).format(n=len(self.claves),
-                           msg=next(iter(self.resultados.values())).get(
-                               "fallo", "")))
+                  ).format(n=len(todos), msg=todos[0].get("fallo", "")))
             self.reject()
             return
         self.pila.removeWidget(self.pila.widget(1))
@@ -223,10 +291,63 @@ class DialogoMetodos(DialogoAjustable):
         w = QtWidgets.QWidget()
         lay = QtWidgets.QVBoxLayout(w)
         lay.addWidget(QtWidgets.QLabel(
-            _("<b>Elige con que ajuste seguir.</b> El resto se descarta.")))
+            _("<b>Elige con que ajuste seguir.</b> El resto se descarta.")
+            if len(self.familias) == 1 else
+            _("<b>Elige con que ajuste seguir en cada familia.</b> El resto "
+              "se descarta.")))
+
+        self.grupos = {}
+        if len(self.familias) == 1:
+            lay.addWidget(self._comparativa_familia(self.familias[0]), 1)
+        else:
+            tabs = QtWidgets.QTabWidget()
+            for fam in self.familias:
+                ok = [r for r in self.resultados[fam].values()
+                      if not r.get("fallo")]
+                mejor = min(ok, key=lambda r: r["error"], default=None)
+                titulo = self._etiqueta_familia(fam) + (
+                    "  ·  %s %.5f" % (_("mejor error"), mejor["error"])
+                    if mejor else "  ·  " + _("sin resultado"))
+                tabs.addTab(self._comparativa_familia(fam), titulo)
+            lay.addWidget(tabs, 1)
+
+        aviso = QtWidgets.QLabel(_(
+            "El <b>error no es comparable entre metodos que usan distinto "
+            "numero de terminos</b>: el del desempate mecanico incluye "
+            "E<sub>z</sub>/E<sub>s</sub> y E<sub>z</sub>/E<sub>x</sub> y los "
+            "demas no. Para comparar de igual a igual, mira las diferencias "
+            "por metrica."))
+        aviso.setWordWrap(True)
+        aviso.setTextFormat(QtCore.Qt.RichText)
+        aviso.setStyleSheet("color:#8a6d00; font-size:10px;")
+        lay.addWidget(aviso)
+
+        f = QtWidgets.QHBoxLayout()
+        b = QtWidgets.QPushButton(_("Cancelar"))
+        b.clicked.connect(self.reject)
+        f.addWidget(b)
+        f.addStretch(1)
+        b = QtWidgets.QPushButton(
+            _("Usar el seleccionado") if len(self.familias) == 1
+            else _("Usar el seleccionado de cada familia"))
+        b.clicked.connect(self._aceptar_solo)
+        f.addWidget(b)
+        b = QtWidgets.QPushButton(_("Usar y generar replicas…"))
+        b.setStyleSheet("font-weight:bold; padding:6px;")
+        b.clicked.connect(self._aceptar_con_replicas)
+        f.addWidget(b)
+        lay.addLayout(f)
+        return w
+
+    def _comparativa_familia(self, fam):
+        """Una columna por metodo de `fam`: estructura 3D, metricas y error."""
+        resultados, registro = self.resultados[fam], self.registros[fam]
+        w = QtWidgets.QWidget()
+        lay = QtWidgets.QVBoxLayout(w)
+        lay.setContentsMargins(0, 0, 0, 0)
 
         filas = comparar_resultados(
-            [self.resultados[c] for c in self.claves if c in self.resultados],
+            [resultados[c] for c in self.claves[fam] if c in resultados],
             self.m_voi)
         por_metodo = {f["metodo"]: f for f in filas}
         mejor = min((f for f in filas if "error" in f),
@@ -234,10 +355,11 @@ class DialogoMetodos(DialogoAjustable):
 
         cont = QtWidgets.QWidget()
         rej = QtWidgets.QHBoxLayout(cont)
-        self.grupo = QtWidgets.QButtonGroup(self)
-        for c in self.claves:
-            r = self.resultados.get(c)
-            col = QtWidgets.QGroupBox(self.registro[c]["etiqueta"])
+        grupo = QtWidgets.QButtonGroup(self)
+        self.grupos[fam] = grupo
+        for c in self.claves[fam]:
+            r = resultados.get(c)
+            col = QtWidgets.QGroupBox(registro[c]["etiqueta"])
             cl = QtWidgets.QVBoxLayout(col)
             if not r or r.get("fallo"):
                 cl.addWidget(QtWidgets.QLabel(
@@ -247,8 +369,8 @@ class DialogoMetodos(DialogoAjustable):
                 continue
 
             img = QtWidgets.QLabel()
-            img.setPixmap(self._vista_previa(r["mascara"],
-                                             np.full(3, r["parametros"]["spacing_mm"])))
+            img.setPixmap(self._vista_previa(
+                r["mascara"], np.full(3, r["parametros"]["spacing_mm"])))
             img.setAlignment(QtCore.Qt.AlignCenter)
             cl.addWidget(img)
 
@@ -301,7 +423,7 @@ class DialogoMetodos(DialogoAjustable):
                 rb.setChecked(True)
                 rb.setText("Usar este (menor error)")
             rb.clave = c
-            self.grupo.addButton(rb)
+            grupo.addButton(rb)
             cl.addWidget(rb)
             rej.addWidget(col)
 
@@ -309,57 +431,52 @@ class DialogoMetodos(DialogoAjustable):
         area.setWidget(cont)
         area.setWidgetResizable(True)
         lay.addWidget(area, 1)
-
-        aviso = QtWidgets.QLabel(_(
-            "El <b>error no es comparable entre metodos que usan distinto "
-            "numero de terminos</b>: el del desempate mecanico incluye "
-            "E<sub>z</sub>/E<sub>s</sub> y E<sub>z</sub>/E<sub>x</sub> y los "
-            "demas no. Para comparar de igual a igual, mira las diferencias "
-            "por metrica."))
-        aviso.setWordWrap(True)
-        aviso.setTextFormat(QtCore.Qt.RichText)
-        aviso.setStyleSheet("color:#8a6d00; font-size:10px;")
-        lay.addWidget(aviso)
-
-        f = QtWidgets.QHBoxLayout()
-        b = QtWidgets.QPushButton(_("Cancelar"))
-        b.clicked.connect(self.reject)
-        f.addWidget(b)
-        f.addStretch(1)
-        b = QtWidgets.QPushButton(_("Usar el seleccionado"))
-        b.clicked.connect(self._aceptar_solo)
-        f.addWidget(b)
-        b = QtWidgets.QPushButton(_("Usar y generar replicas…"))
-        b.setStyleSheet("font-weight:bold; padding:6px;")
-        b.clicked.connect(self._aceptar_con_replicas)
-        f.addWidget(b)
-        lay.addLayout(f)
         return w
 
     def _seleccion(self):
-        b = self.grupo.checkedButton()
-        if b is None:
-            QtWidgets.QMessageBox.information(
-                self, _("Sin seleccion"),
-                _("Marca con que ajuste quieres seguir."))
-            return None
-        return self.resultados[b.clave]
+        """{familia: resultado} con el metodo marcado en cada familia.
+
+        Una familia en la que todos los metodos fallaron no tiene nada que
+        elegir y se omite; las demas tienen que tener uno marcado.
+        """
+        sel = {}
+        for fam in self.familias:
+            if not any(not r.get("fallo")
+                       for r in self.resultados[fam].values()):
+                continue
+            b = self.grupos[fam].checkedButton()
+            if b is None:
+                QtWidgets.QMessageBox.information(
+                    self, _("Sin seleccion"),
+                    _("Marca con que ajuste quieres seguir.")
+                    if len(self.familias) == 1 else
+                    _("Marca con que ajuste quieres seguir en {f}.").format(
+                        f=self._etiqueta_familia(fam)))
+                return None
+            sel[fam] = self.resultados[fam][b.clave]
+        return sel or None
 
     def _aceptar_solo(self):
-        r = self._seleccion()
-        if r is not None:
-            self.elegido = r
+        sel = self._seleccion()
+        if sel is not None:
+            self.elegidos = sel
             self.accept()
 
     def _aceptar_con_replicas(self):
-        r = self._seleccion()
-        if r is None:
+        sel = self._seleccion()
+        if sel is None:
             return
-        d = DialogoReplicas(r, self.spacing, self)
-        if d.exec_() != QtWidgets.QDialog.Accepted:
-            return
-        self.elegido = r
-        self.replicas = d.salida
+        reps = {}
+        for fam, r in sel.items():
+            d = DialogoReplicas(r, self.spacing, self)
+            if len(sel) > 1:
+                d.setWindowTitle("%s: %s" % (
+                    self._etiqueta_familia(fam), _("Generar replicas")))
+            if d.exec_() != QtWidgets.QDialog.Accepted:
+                return
+            reps[fam] = d.salida
+        self.elegidos = sel
+        self.replicas = reps
         self.accept()
 
     def closeEvent(self, ev):

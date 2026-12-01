@@ -512,8 +512,8 @@ EN = {
         'Language changed. Results already computed are kept.',
     'La vista se recalcula al mover un deslizador; la medida solo al pulsar Medir. Misma semilla, asi que la vista previa es una version gruesa de lo que se medira.\nEl coste crece con el CUBO del lado: medido aqui, 64³ tarda 5 s, 128³ 31 s y 256³ 263 s con 1.5 GB. Por encima de ~96 vox conviene quitar la actualizacion automatica.':
         'The view is recomputed when you move a slider; the measurement only when you press Measure. Same seed, so the preview is a coarse version of what will be measured.\nCost grows with the CUBE of the side: measured here, 64³ takes 5 s, 128³ 31 s and 256³ 263 s with 1.5 GB. Above ~96 vox it is worth turning off the automatic update.',
-    'Lanza los cuatro metodos disponibles a la vez, con una barra de\nprogreso por metodo, y al terminar los compara lado a lado con\nsus metricas frente al VOI para que elijas con cual seguir.\n\nDesde ahi se pueden generar ademas N replicas del elegido,\nidenticas o con variacion en las metricas que marques.':
-        'Runs the four available methods at once, with one progress bar\nper method, and compares them side by side at the end with\ntheir metrics against the VOI so you can choose which to keep.\n\nFrom there you can also generate N replicates of the chosen one,\nidentical or varying in the metrics you tick.',
+    'Lanza los metodos de la familia activa a la vez, con una barra\nde progreso por metodo, y al terminar los compara lado a lado\ncon su estructura 3D y sus metricas frente al VOI para que\nelijas con cual seguir. Con «Todas», la misma comparativa se\nrepite en una pestana por familia y se elige un metodo en cada\nuna.\n\nDesde ahi se pueden generar ademas N replicas del elegido,\nidenticas o con variacion en las metricas que marques.':
+        'Runs the methods of the active family at once, with one progress\nbar per method, and compares them side by side at the end with\ntheir 3D structure and metrics against the VOI so you can choose\nwhich to keep. With "All", the same comparison is repeated in one\ntab per family and one method is chosen in each.\n\nFrom there you can also generate N replicates of the chosen one,\nidentical or varying in the metrics you tick.',
     'Malla volumetrica para ParaView o pyvista. Lleva la calidad y el\nvolumen de cada elemento, para localizar los degenerados antes de\nmandar la malla a un solver.':
         'Volumetric mesh for ParaView or pyvista. It carries the quality\nand volume of each element, so degenerate ones can be found\nbefore the mesh goes to a solver.',
     'Oclusion ambiental: oscurece los huecos donde una trabecula pasa\npor detras de otra. Sin ella la marana se lee plana y no se sabe\nque esta delante.\n\nEs un efecto de RENDER. No toca ninguna medida. Desmarcala si el\nequipo va lento o si el driver de video la dibuja mal.':
@@ -2358,4 +2358,116 @@ EN = {
         'Three families',
     'level-set foam vs VOI':
         'level-set foam vs VOI',
+    'Instalar librerías':
+        'Install libraries',
+    'Instalar librerías…':
+        'Install libraries…',
+    'Instala con pip las librerías opcionales: morphoGen (familia\nlevel-set foam) y los motores FEM NGSolve, scikit-fem y SfePy.\nQuedan disponibles sin reiniciar la aplicación.':
+        'Installs the optional libraries with pip: morphoGen (level-set\nfoam family) and the NGSolve, scikit-fem and SfePy FEM engines.\nThey become available without restarting the application.',
+    'No se pudo abrir el instalador':
+        'The installer could not be opened',
+    'Librerías instaladas: {l}.':
+        'Libraries installed: {l}.',
+    'Librerías opcionales de spinpy. Sin ellas la aplicación funciona igual, pero la familia level-set foam sale desactivada y solo aparece el motor FEM de la app. Marque las que quiera y pulse «Instalar».':
+        'Optional spinpy libraries. Without them the application works the same, but the level-set foam family is disabled and only the app FEM engine is listed. Tick the ones you want and press "Install".',
+    'La salida de pip aparece aquí.':
+        'The pip output appears here.',
+    'Detener':
+        'Stop',
+    'Instalar lo marcado':
+        'Install selected',
+    'Librería':
+        'Library',
+    'Para qué sirve':
+        'What it is for',
+    'Licencia':
+        'License',
+    'Estado':
+        'Status',
+    'Está usando el ejecutable de spinpy: no puede instalar librerías. NGSolve y scikit-fem ya vienen incluidos; para level-set foam o SfePy instale spinpy desde el código fuente con Python: pip install "spinpy[todo]".':
+        'You are using the spinpy executable, which cannot install libraries. NGSolve and scikit-fem are already bundled; for level-set foam or SfePy, install spinpy from source with Python: pip install "spinpy[todo]".',
+    '\nNo se pudo ejecutar Python para instalar.\n':
+        '\nPython could not be run to install.\n',
+    'Instalación detenida.':
+        'Installation stopped.',
+    'pip cambió paquetes que spinpy ya tenía cargados: reinicie la aplicación para evitar comportamientos raros.':
+        'pip changed packages that spinpy had already loaded: restart the application to avoid unexpected behavior.',
+    'Instalación en curso':
+        'Installation in progress',
+    'Hay una instalación en curso. ¿Detenerla y cerrar?':
+        'An installation is in progress. Stop it and close?',
+    'Instalada':
+        'Installed',
+    'No instalable aquí':
+        'Cannot be installed here',
+    'No instalada':
+        'Not installed',
+    'Licencia de {n}':
+        '{n} license',
+    '{n} se distribuye con licencia {lic}, con copyleft. El núcleo de spinpy es MIT y no la importa salvo que se elija la familia, pero quien redistribuya spinpy junto con {n} queda sujeto a esa licencia sobre la obra combinada.\n\n¿Instalarla?':
+        '{n} is distributed under the {lic} license, which is copyleft. The spinpy core is MIT and does not import it unless the family is chosen, but anyone who redistributes spinpy together with {n} becomes subject to that license for the combined work.\n\nInstall it?',
+    'Compilación de {n}':
+        'Building {n}',
+    '{n} no siempre tiene ruedas precompiladas: si no las hay para este Python, pip lo compila desde el código fuente y necesita un compilador de C/C++ instalado. Puede tardar varios minutos o fallar.\n\n¿Continuar?':
+        '{n} does not always have prebuilt wheels: if there are none for this Python, pip builds it from source and needs a C/C++ compiler installed. It may take several minutes or fail.\n\nContinue?',
+    'Ya puede usarlas, sin reiniciar.':
+        'You can use them now, without restarting.',
+    'Ya está instalada.':
+        'Already installed.',
+    'Se instalará en el Python que ejecuta spinpy: {py} (Python {v}).':
+        'It will be installed in the Python that runs spinpy: {py} (Python {v}).',
+    'Deteniendo…':
+        'Stopping…',
+    'Instaladas: {l}.':
+        'Installed: {l}.',
+    'Con error (vea el registro): {l}.':
+        'With errors (see the log): {l}.',
+    '{n}: instalada.':
+        '{n}: installed.',
+    '{n}: no se pudo instalar.':
+        '{n}: could not be installed.',
+    'No se instala con pip.':
+        'It is not installed with pip.',
+    'El ejecutable no puede instalar librerías. Instale spinpy desde el código fuente (pip install "spinpy[todo]").':
+        'The executable cannot install libraries. Install spinpy from source (pip install "spinpy[todo]").',
+    'Este Python no tiene pip (python -m ensurepip lo instala).':
+        'This Python has no pip (python -m ensurepip installs it).',
+    'Necesita Python >= {m} y esto corre con Python {a}.':
+        'It needs Python >= {m} and this is running Python {a}.',
+    'No se instala con pip. Con conda: {c}':
+        'It is not installed with pip. With conda: {c}',
+    'Tercera familia de microestructura: espuma de celda abierta como conjunto de nivel de campos de distancia de elipsoides.':
+        'Third microstructure family: open-cell foam as the level set of ellipsoid distance fields.',
+    'Motor FEM recomendado: malla de ladrillos y TET10, lineal y no lineal, con Cholesky propio (no necesita MKL).':
+        'Recommended FEM engine: brick and TET10 meshes, linear and nonlinear, with its own Cholesky solver (no MKL needed).',
+    'Motor FEM en Python puro: ladrillos y TET10, lineal y no lineal (lento en no lineal).':
+        'Pure-Python FEM engine: brick and TET10, linear and nonlinear (slow in nonlinear).',
+    'Motor FEM: ladrillos y TET10 lineal; no lineal solo con SVK. Sin ruedas precompiladas en muchas plataformas: pip lo compila.':
+        'FEM engine: brick and TET10 linear; nonlinear only with SVK. No prebuilt wheels on many platforms: pip builds it.',
+    'Motor FEM: ladrillos y TET10, lineal y no lineal. Solo se distribuye por conda-forge; no se instala con pip.':
+        'FEM engine: brick and TET10, linear and nonlinear. Distributed only through conda-forge; not installed with pip.',
+    'Librerias':
+        'Libraries',
+    '<b>Ajustando el VOI con {n} metodos en {k} familias.</b>':
+        '<b>Fitting the VOI with {n} methods in {k} families.</b>',
+    '<b>Elige con que ajuste seguir en cada familia.</b> El resto se descarta.':
+        '<b>Choose which fit to continue with in each family.</b> The rest are discarded.',
+    'Generar replicas':
+        'Generate replicates',
+    'Las familias se ajustan una detras de otra.':
+        'The families are fitted one after another.',
+    'Marca con que ajuste quieres seguir en {f}.':
+        'Select which fit you want to continue with in {f}.',
+    'Usar el seleccionado de cada familia':
+        'Use the selected one of each family',
+    'corriendo':
+        'running',
+    'en curso':
+        'in progress',
+    'mejor error':
+        'best error',
+    'sin resultado':
+        'no result',
+    'terminada':
+        'finished',
 }

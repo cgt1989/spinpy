@@ -3889,6 +3889,7 @@ class Visor(QtWidgets.QMainWindow):
         self._menu()
         self._barra_familia()
         self._barra_publicacion()
+        self._barra_librerias()
         self.statusBar().showMessage(_("Listo. Carga un VOI o pulsa Generar."))
         self._sincronizar(True)
         self._sync_formatos()      # el .stl arranca deshabilitado con la hex
@@ -4476,9 +4477,12 @@ class Visor(QtWidgets.QMainWindow):
 
         self.btn_todos = QtWidgets.QPushButton("Ajustar con TODOS los metodos…")
         self.btn_todos.setToolTip(
-            "Lanza los cuatro metodos disponibles a la vez, con una barra de\n"
-            "progreso por metodo, y al terminar los compara lado a lado con\n"
-            "sus metricas frente al VOI para que elijas con cual seguir.\n\n"
+            "Lanza los metodos de la familia activa a la vez, con una barra\n"
+            "de progreso por metodo, y al terminar los compara lado a lado\n"
+            "con su estructura 3D y sus metricas frente al VOI para que\n"
+            "elijas con cual seguir. Con «Todas», la misma comparativa se\n"
+            "repite en una pestana por familia y se elige un metodo en cada\n"
+            "una.\n\n"
             "Desde ahi se pueden generar ademas N replicas del elegido,\n"
             "identicas o con variacion en las metricas que marques.")
         self.btn_todos.clicked.connect(self.ajustar_todos)
@@ -5233,6 +5237,58 @@ class Visor(QtWidgets.QMainWindow):
                 "pip install \"spinpy[level-set]\"")
         self.cmb_familia.currentIndexChanged.connect(self._cambiar_familia)
         tb.addWidget(self.cmb_familia)
+
+    def _barra_librerias(self):
+        """Boton para instalar las librerias opcionales (morphoGen, motores FEM).
+
+        En la barra de herramientas y no en un menu: quien abre la aplicacion
+        y ve «Level-set foam» desactivado en el selector tiene que encontrar
+        aqui, a la vista, la forma de activarlo.
+        """
+        tb = self.addToolBar("Librerias")
+        tb.setObjectName("barra_librerias")
+        tb.setMovable(False)
+        self.act_librerias = QtWidgets.QAction("Instalar librerías…", self)
+        self.act_librerias.setToolTip(
+            "Instala con pip las librerías opcionales: morphoGen (familia\n"
+            "level-set foam) y los motores FEM NGSolve, scikit-fem y SfePy.\n"
+            "Quedan disponibles sin reiniciar la aplicación.")
+        self.act_librerias.triggered.connect(self.abrir_instalador)
+        tb.addAction(self.act_librerias)
+
+    def abrir_instalador(self):
+        """Abre la ventana de instalacion de librerias opcionales."""
+        try:
+            from dialogo_instalar import DialogoInstalar
+        except Exception:
+            QtWidgets.QMessageBox.critical(
+                self, _("No se pudo abrir el instalador"),
+                traceback.format_exc())
+            return
+        d = DialogoInstalar(self)
+        d.instaladas.connect(self._librerias_instaladas)
+        d.exec_()
+
+    def _librerias_instaladas(self, claves):
+        """Hace visible lo recien instalado sin reiniciar la aplicacion."""
+        global LS_DISPONIBLE
+        from spinpy import motores as _mot
+        LS_DISPONIBLE = _ls_disponible()
+        it = self.cmb_familia.model().item(MODOS_FAMILIA.index("level-set-foam"))
+        it.setEnabled(LS_DISPONIBLE)
+        if LS_DISPONIBLE:
+            it.setToolTip("")
+        # Motores nuevos en el selector del ensayo (sin tocar los que ya hay,
+        # ni la eleccion en curso).
+        presentes = {self.cmb_motor.itemData(i)
+                     for i in range(self.cmb_motor.count())}
+        for k in _mot.disponibles():
+            if k not in presentes:
+                self.cmb_motor.addItem(_mot.ETIQUETAS[k], k)
+        from spinpy import instalar as _ins
+        self.statusBar().showMessage(
+            _("Librerías instaladas: {l}.").format(
+                l=", ".join(_ins.POR_CLAVE[c].etiqueta for c in claves)))
 
     def _barra_publicacion(self):
         """Boton del informe para publicacion.
@@ -6780,33 +6836,37 @@ class Visor(QtWidgets.QMainWindow):
             m_voi = morfometria(self.VOI, self.VOI_spacing)
             self.m_voi = m_voi
 
-        # Una ventana por familia activa, una detras de otra. Cada familia
-        # tiene sus propios metodos, y compararlos en la misma ventana
-        # mezclaria errores de dos espacios de busqueda distintos.
-        for f in self._familias():
-            self._activar(f)
-            d = DialogoMetodos(self.VOI, self.VOI_spacing, m_voi, self,
-                               semilla=int(self.spin_semilla.value()),
-                               num_waves=int(self.sl["nw"].valor()),
-                               registro=REGISTROS[f])
-            if d.exec_() != QtWidgets.QDialog.Accepted or d.elegido is None:
-                self.statusBar().showMessage(_("Ajuste comparado cancelado."))
-                continue
+        # UNA ventana con todas las familias activas, una pestana por familia.
+        # Cada familia tiene sus propios metodos y su error se calcula en su
+        # propio espacio de busqueda, asi que NO se compara entre familias:
+        # se elige un metodo por familia.
+        fams = self._familias()
+        d = DialogoMetodos(self.VOI, self.VOI_spacing, m_voi, self,
+                           semilla=int(self.spin_semilla.value()),
+                           num_waves=int(self.sl["nw"].valor()),
+                           registros={f: REGISTROS[f] for f in fams})
+        if d.exec_() != QtWidgets.QDialog.Accepted or not d.elegidos:
+            self.statusBar().showMessage(_("Ajuste comparado cancelado."))
+            return
 
+        for f in fams:
+            elegido = d.elegidos.get(f)
+            if elegido is None:         # todos sus metodos fallaron
+                continue
             # Se reutiliza la misma ruta que el ajuste sencillo: coloca los
             # deslizadores sin regenerar, fija la R del ajuste y rellena la
             # tabla con las metricas del propio resultado, no con unas nuevas.
-            self._ajuste_listo(d.elegido)
+            self._ajuste_listo(elegido)
             self._res[self._clave_res("ajuste_comparado")] = {
-                "elegido": d.elegido["metodo"],
+                "elegido": elegido["metodo"],
                 "comparativa": [
                     {k: v for k, v in fl.items() if np.isscalar(v) or v is None}
                     for fl in comparar_resultados(
-                        [r for r in d.resultados.values()], m_voi)],
+                        list(d.resultados[f].values()), m_voi)],
             }
-            if d.replicas:
-                self._guardar_replicas(d.replicas, d.elegido)
-        self._activar(self._familias()[0])
+            if d.replicas.get(f):
+                self._guardar_replicas(d.replicas[f], elegido)
+        self._activar(fams[0])
 
     def _guardar_replicas(self, rep, elegido):
         """Vuelca las replicas a CSV y resume la dispersion lograda."""
