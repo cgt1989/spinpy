@@ -1,27 +1,13 @@
 {
  "descripcion": "Verificacion de spinpy contra respuestas conocidas de antemano: invariantes topologicos, definiciones publicadas, soluciones cerradas y cotas universales. Tolerancias declaradas en cada modulo antes de medir.",
- "fecha": "2026-09-30 20:39:23",
+ "fecha": "2026-12-01 20:56:10",
  "versiones": {
-  "python": "3.11.15",
-  "numpy": "2.4.6",
-  "scipy": "1.17.1",
+  "python": "3.13.18",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
   "scikit-image": "0.26.0"
  },
- "n_comprobaciones": 1,
- "n_ok": 1,
- "comprobaciones": [
-  {
-   "bloque": "29 Motores FEM",
-   "prueba": "proceso hijo = proceso actual; cancelar detiene (ngsolve)",
-   "referencia": "comparativa_motores/INFORME.md",
-   "esperado": 1.0,
-   "obtenido": 1.0,
-   "error_abs": 0.0,
-   "error_rel": 0.0,
-   "tolerancia": 0.0,
-   "criterio": "exacto",
-   "ok": true,
-   "nota": ""
-  }
- ]
+ "n_comprobaciones": 0,
+ "n_ok": 0,
+ "comprobaciones": []
 }

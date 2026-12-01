@@ -7,12 +7,12 @@
 </p>
 
 <p align="center">
-  <img alt="versión V2.6.0" src="https://img.shields.io/badge/versi%C3%B3n-V2.6.0-e8a33d">
+  <img alt="versión V2.7.0" src="https://img.shields.io/badge/versi%C3%B3n-V2.7.0-e8a33d">
   <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white">
   <img alt="Windows" src="https://img.shields.io/badge/ejecutable-Windows%2064%20bits-0078d6?logo=windows&logoColor=white">
   <img alt="Código MIT" src="https://img.shields.io/badge/c%C3%B3digo-MIT-2ea44f">
   <img alt="Ejecutable GPL-3.0" src="https://img.shields.io/badge/ejecutable-GPL--3.0-8a8a8a">
-  <img alt="Verificación: 37 bloques" src="https://img.shields.io/badge/verificaci%C3%B3n-37%20bloques-5b6b7f">
+  <img alt="Verificación: 38 bloques" src="https://img.shields.io/badge/verificaci%C3%B3n-38%20bloques-5b6b7f">
   <img alt="Interfaz ES/EN" src="https://img.shields.io/badge/interfaz-ES%20%7C%20EN-5b6b7f">
   <img alt="Desarrollado con Claude (vibecoding)" src="https://img.shields.io/badge/desarrollado%20con-Claude%20(vibecoding)-d97757?logo=claude&logoColor=white">
 </p>
@@ -469,7 +469,7 @@ macOS con 3.13), y la construcción del instalador exige que pase. Cada
 ejecución guarda como artefacto el registro de tolerancias y el entorno exacto
 (`pip freeze`) con que se midió.
 
-37 bloques con tolerancias **declaradas antes de medir**: topología, SMI,
+38 bloques con tolerancias **declaradas antes de medir**: topología, SMI,
 espesor, mecánica, Pistoia, pilas TIFF, curvatura, Ellipsoid Factor,
 *dual-lattice*, *level-set foam*, procedencia, función objetivo, muestreo MIL, informe, capa de
 superficie de von Mises, cargas y apoyos a elegir… Un fallo aquí es un hallazgo, no un error de la

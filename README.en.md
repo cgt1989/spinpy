@@ -7,12 +7,12 @@
 </p>
 
 <p align="center">
-  <img alt="version V2.6.0" src="https://img.shields.io/badge/version-V2.6.0-e8a33d">
+  <img alt="version V2.7.0" src="https://img.shields.io/badge/version-V2.7.0-e8a33d">
   <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white">
   <img alt="Windows" src="https://img.shields.io/badge/executable-Windows%2064--bit-0078d6?logo=windows&logoColor=white">
   <img alt="Code MIT" src="https://img.shields.io/badge/code-MIT-2ea44f">
   <img alt="Executable GPL-3.0" src="https://img.shields.io/badge/executable-GPL--3.0-8a8a8a">
-  <img alt="Verification: 37 blocks" src="https://img.shields.io/badge/verification-37%20blocks-5b6b7f">
+  <img alt="Verification: 38 blocks" src="https://img.shields.io/badge/verification-38%20blocks-5b6b7f">
   <img alt="Interface ES/EN" src="https://img.shields.io/badge/interface-ES%20%7C%20EN-5b6b7f">
   <img alt="Built with Claude (vibecoding)" src="https://img.shields.io/badge/built%20with-Claude%20(vibecoding)-d97757?logo=claude&logoColor=white">
 </p>
@@ -472,7 +472,7 @@ macOS with 3.13), and building the installer requires it to pass. Each run
 stores as an artifact the tolerance log and the exact environment
 (`pip freeze`) it was measured with.
 
-37 blocks with tolerances **declared before measuring**: topology, SMI,
+38 blocks with tolerances **declared before measuring**: topology, SMI,
 thickness, mechanics, Pistoia, TIFF stacks, curvature, Ellipsoid Factor,
 *dual-lattice*, *level-set foam*, provenance, objective function, MIL sampling, report, von
 Mises surface layer, user-chosen loads and supports… A failure here is a finding, not a bug in the suite.
