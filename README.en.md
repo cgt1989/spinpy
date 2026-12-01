@@ -346,6 +346,16 @@ pip install -e ".[todo]"       # everything
 it the solver falls back to conjugate gradient with Jacobi, which does not
 converge with the 10⁻⁶ contrast between bone and void.
 
+**From the interface itself.** The **Install libraries…** button in the top
+bar installs with `pip`, in the same Python that runs spinpy, the level-set
+foam family (morphoGen) and the NGSolve, scikit-fem and SfePy FEM engines, and
+makes them available without a restart. It asks for confirmation before
+installing morphoGen because of its GPL licence and warns when SfePy would
+have to be compiled. FEniCSx is distributed only through conda-forge, so it is
+listed with its `conda` command but not installed from there. The Windows
+executable cannot install libraries (it has no `pip` inside): it ships NGSolve
+and scikit-fem, and for the rest spinpy must be installed with Python.
+
 ---
 
 ## Usage

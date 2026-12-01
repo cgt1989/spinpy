@@ -2358,4 +2358,94 @@ EN = {
         'Three families',
     'level-set foam vs VOI':
         'level-set foam vs VOI',
+    'Instalar librerías':
+        'Install libraries',
+    'Instalar librerías…':
+        'Install libraries…',
+    'Instala con pip las librerías opcionales: morphoGen (familia\nlevel-set foam) y los motores FEM NGSolve, scikit-fem y SfePy.\nQuedan disponibles sin reiniciar la aplicación.':
+        'Installs the optional libraries with pip: morphoGen (level-set\nfoam family) and the NGSolve, scikit-fem and SfePy FEM engines.\nThey become available without restarting the application.',
+    'No se pudo abrir el instalador':
+        'The installer could not be opened',
+    'Librerías instaladas: {l}.':
+        'Libraries installed: {l}.',
+    'Librerías opcionales de spinpy. Sin ellas la aplicación funciona igual, pero la familia level-set foam sale desactivada y solo aparece el motor FEM de la app. Marque las que quiera y pulse «Instalar».':
+        'Optional spinpy libraries. Without them the application works the same, but the level-set foam family is disabled and only the app FEM engine is listed. Tick the ones you want and press "Install".',
+    'La salida de pip aparece aquí.':
+        'The pip output appears here.',
+    'Detener':
+        'Stop',
+    'Instalar lo marcado':
+        'Install selected',
+    'Librería':
+        'Library',
+    'Para qué sirve':
+        'What it is for',
+    'Licencia':
+        'License',
+    'Estado':
+        'Status',
+    'Está usando el ejecutable de spinpy: no puede instalar librerías. NGSolve y scikit-fem ya vienen incluidos; para level-set foam o SfePy instale spinpy desde el código fuente con Python: pip install "spinpy[todo]".':
+        'You are using the spinpy executable, which cannot install libraries. NGSolve and scikit-fem are already bundled; for level-set foam or SfePy, install spinpy from source with Python: pip install "spinpy[todo]".',
+    '\nNo se pudo ejecutar Python para instalar.\n':
+        '\nPython could not be run to install.\n',
+    'Instalación detenida.':
+        'Installation stopped.',
+    'pip cambió paquetes que spinpy ya tenía cargados: reinicie la aplicación para evitar comportamientos raros.':
+        'pip changed packages that spinpy had already loaded: restart the application to avoid unexpected behavior.',
+    'Instalación en curso':
+        'Installation in progress',
+    'Hay una instalación en curso. ¿Detenerla y cerrar?':
+        'An installation is in progress. Stop it and close?',
+    'Instalada':
+        'Installed',
+    'No instalable aquí':
+        'Cannot be installed here',
+    'No instalada':
+        'Not installed',
+    'Licencia de {n}':
+        '{n} license',
+    '{n} se distribuye con licencia {lic}, con copyleft. El núcleo de spinpy es MIT y no la importa salvo que se elija la familia, pero quien redistribuya spinpy junto con {n} queda sujeto a esa licencia sobre la obra combinada.\n\n¿Instalarla?':
+        '{n} is distributed under the {lic} license, which is copyleft. The spinpy core is MIT and does not import it unless the family is chosen, but anyone who redistributes spinpy together with {n} becomes subject to that license for the combined work.\n\nInstall it?',
+    'Compilación de {n}':
+        'Building {n}',
+    '{n} no siempre tiene ruedas precompiladas: si no las hay para este Python, pip lo compila desde el código fuente y necesita un compilador de C/C++ instalado. Puede tardar varios minutos o fallar.\n\n¿Continuar?':
+        '{n} does not always have prebuilt wheels: if there are none for this Python, pip builds it from source and needs a C/C++ compiler installed. It may take several minutes or fail.\n\nContinue?',
+    'Ya puede usarlas, sin reiniciar.':
+        'You can use them now, without restarting.',
+    'Ya está instalada.':
+        'Already installed.',
+    'Se instalará en el Python que ejecuta spinpy: {py} (Python {v}).':
+        'It will be installed in the Python that runs spinpy: {py} (Python {v}).',
+    'Deteniendo…':
+        'Stopping…',
+    'Instaladas: {l}.':
+        'Installed: {l}.',
+    'Con error (vea el registro): {l}.':
+        'With errors (see the log): {l}.',
+    '{n}: instalada.':
+        '{n}: installed.',
+    '{n}: no se pudo instalar.':
+        '{n}: could not be installed.',
+    'No se instala con pip.':
+        'It is not installed with pip.',
+    'El ejecutable no puede instalar librerías. Instale spinpy desde el código fuente (pip install "spinpy[todo]").':
+        'The executable cannot install libraries. Install spinpy from source (pip install "spinpy[todo]").',
+    'Este Python no tiene pip (python -m ensurepip lo instala).':
+        'This Python has no pip (python -m ensurepip installs it).',
+    'Necesita Python >= {m} y esto corre con Python {a}.':
+        'It needs Python >= {m} and this is running Python {a}.',
+    'No se instala con pip. Con conda: {c}':
+        'It is not installed with pip. With conda: {c}',
+    'Tercera familia de microestructura: espuma de celda abierta como conjunto de nivel de campos de distancia de elipsoides.':
+        'Third microstructure family: open-cell foam as the level set of ellipsoid distance fields.',
+    'Motor FEM recomendado: malla de ladrillos y TET10, lineal y no lineal, con Cholesky propio (no necesita MKL).':
+        'Recommended FEM engine: brick and TET10 meshes, linear and nonlinear, with its own Cholesky solver (no MKL needed).',
+    'Motor FEM en Python puro: ladrillos y TET10, lineal y no lineal (lento en no lineal).':
+        'Pure-Python FEM engine: brick and TET10, linear and nonlinear (slow in nonlinear).',
+    'Motor FEM: ladrillos y TET10 lineal; no lineal solo con SVK. Sin ruedas precompiladas en muchas plataformas: pip lo compila.':
+        'FEM engine: brick and TET10 linear; nonlinear only with SVK. No prebuilt wheels on many platforms: pip builds it.',
+    'Motor FEM: ladrillos y TET10, lineal y no lineal. Solo se distribuye por conda-forge; no se instala con pip.':
+        'FEM engine: brick and TET10, linear and nonlinear. Distributed only through conda-forge; not installed with pip.',
+    'Librerias':
+        'Libraries',
 }

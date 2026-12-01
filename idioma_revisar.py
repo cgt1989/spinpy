@@ -153,6 +153,9 @@ def main():
     for ruta in (RAIZ / "visor.py", RAIZ / "dialogo_metodos.py",
                  RAIZ / "dialogo_validacion.py", RAIZ / "dialogo_febio.py",
                  RAIZ / "dialogo_cargas.py",
+                 RAIZ / "dialogo_instalar.py",
+                 # los motivos por los que una libreria no se puede instalar
+                 RAIZ / "spinpy" / "instalar.py",
                  # las descripciones de las listas de cargas y apoyos
                  # se traducen con `_t(...)` desde el nucleo
                  RAIZ / "spinpy" / "cargas.py"):
@@ -191,6 +194,9 @@ def main():
         usadas |= set(ETIQUETA_CAMPO.values())
     except Exception:
         pass
+    # Lo que cada libreria opcional hace llega a `_()` como variable.
+    from spinpy.instalar import PAQUETES
+    usadas |= {p.para_que for p in PAQUETES}
 
     sin, sobra = revisar(usadas)
 

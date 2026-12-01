@@ -3889,6 +3889,7 @@ class Visor(QtWidgets.QMainWindow):
         self._menu()
         self._barra_familia()
         self._barra_publicacion()
+        self._barra_librerias()
         self.statusBar().showMessage(_("Listo. Carga un VOI o pulsa Generar."))
         self._sincronizar(True)
         self._sync_formatos()      # el .stl arranca deshabilitado con la hex
@@ -5233,6 +5234,58 @@ class Visor(QtWidgets.QMainWindow):
                 "pip install \"spinpy[level-set]\"")
         self.cmb_familia.currentIndexChanged.connect(self._cambiar_familia)
         tb.addWidget(self.cmb_familia)
+
+    def _barra_librerias(self):
+        """Boton para instalar las librerias opcionales (morphoGen, motores FEM).
+
+        En la barra de herramientas y no en un menu: quien abre la aplicacion
+        y ve «Level-set foam» desactivado en el selector tiene que encontrar
+        aqui, a la vista, la forma de activarlo.
+        """
+        tb = self.addToolBar("Librerias")
+        tb.setObjectName("barra_librerias")
+        tb.setMovable(False)
+        self.act_librerias = QtWidgets.QAction("Instalar librerías…", self)
+        self.act_librerias.setToolTip(
+            "Instala con pip las librerías opcionales: morphoGen (familia\n"
+            "level-set foam) y los motores FEM NGSolve, scikit-fem y SfePy.\n"
+            "Quedan disponibles sin reiniciar la aplicación.")
+        self.act_librerias.triggered.connect(self.abrir_instalador)
+        tb.addAction(self.act_librerias)
+
+    def abrir_instalador(self):
+        """Abre la ventana de instalacion de librerias opcionales."""
+        try:
+            from dialogo_instalar import DialogoInstalar
+        except Exception:
+            QtWidgets.QMessageBox.critical(
+                self, _("No se pudo abrir el instalador"),
+                traceback.format_exc())
+            return
+        d = DialogoInstalar(self)
+        d.instaladas.connect(self._librerias_instaladas)
+        d.exec_()
+
+    def _librerias_instaladas(self, claves):
+        """Hace visible lo recien instalado sin reiniciar la aplicacion."""
+        global LS_DISPONIBLE
+        from spinpy import motores as _mot
+        LS_DISPONIBLE = _ls_disponible()
+        it = self.cmb_familia.model().item(MODOS_FAMILIA.index("level-set-foam"))
+        it.setEnabled(LS_DISPONIBLE)
+        if LS_DISPONIBLE:
+            it.setToolTip("")
+        # Motores nuevos en el selector del ensayo (sin tocar los que ya hay,
+        # ni la eleccion en curso).
+        presentes = {self.cmb_motor.itemData(i)
+                     for i in range(self.cmb_motor.count())}
+        for k in _mot.disponibles():
+            if k not in presentes:
+                self.cmb_motor.addItem(_mot.ETIQUETAS[k], k)
+        from spinpy import instalar as _ins
+        self.statusBar().showMessage(
+            _("Librerías instaladas: {l}.").format(
+                l=", ".join(_ins.POR_CLAVE[c].etiqueta for c in claves)))
 
     def _barra_publicacion(self):
         """Boton del informe para publicacion.
