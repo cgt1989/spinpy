@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>spinpy · Synthetic microstructures fitted to trabecular bone micro-CT</title>
+<meta name="description" content="spinpy fits synthetic microstructures (spinodoid, dual-lattice and level-set foam) to micro-CT volumes of trabecular bone, and measures them: morphometry, periodic elastic homogenization and finite-element compression testing.">
+<link rel="canonical" href="https://cgt1989.github.io/spinpy/">
+<meta name="theme-color" content="#181818">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="spinpy">
+<meta property="og:title" content="spinpy · Synthetic microstructures fitted to trabecular bone micro-CT">
+<meta property="og:description" content="Fitting, morphometry, elastic homogenization and finite-element compression testing of synthetic and real trabecular bone volumes.">
+<meta property="og:url" content="https://cgt1989.github.io/spinpy/">
+<meta property="og:image" content="https://cgt1989.github.io/spinpy/media/social_preview_en.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="spinpy: synthetic microstructures fitted to micro-CT trabecular bone">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="stylesheet" href="assets/site.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "spinpy",
+  "alternateName": "spinpy: ajuste de microestructuras sinteticas a VOIs de hueso trabecular",
+  "description": "Voxel-first core for fitting synthetic microstructures of three families (spinodoid, dual-lattice and level-set foam) to micro-CT volumes of interest of trabecular bone, with morphometry, periodic elastic homogenization on the voxel grid, compression testing with the Pistoia failure criterion, and export to Abaqus, ANSYS APDL and VTU.",
+  "url": "https://cgt1989.github.io/spinpy/",
+  "codeRepository": "https://github.com/cgt1989/spinpy",
+  "downloadUrl": "https://github.com/cgt1989/spinpy/releases/tag/v2.7.0",
+  "softwareVersion": "2.7.0",
+  "datePublished": "2026-12-01",
+  "applicationCategory": "ScientificApplication",
+  "applicationSubCategory": "Trabecular bone morphometry and finite-element analysis",
+  "operatingSystem": "Windows 64-bit; macOS and Linux x86_64 (test builds); any platform with Python 3.10 or later",
+  "programmingLanguage": "Python",
+  "license": "https://opensource.org/licenses/MIT",
+  "keywords": "trabecular bone, micro-CT, bone morphometry, homogenization, spinodoid",
+  "inLanguage": ["es", "en"],
+  "author": [
+    {"@type": "Person", "name": "Carlos Gonzalez-Torres", "identifier": "https://orcid.org/0000-0002-7765-6388", "sameAs": "https://orcid.org/0000-0002-7765-6388", "affiliation": {"@type": "Organization", "name": "Universidad de Valparaiso"}},
+    {"@type": "Person", "name": "David Ortiz-Puerta", "identifier": "https://orcid.org/0000-0001-6285-3066", "sameAs": "https://orcid.org/0000-0001-6285-3066"},
+    {"@type": "Person", "name": "Mauricio A. Sarabia-Vallejos", "identifier": "https://orcid.org/0000-0001-5128-796X", "sameAs": "https://orcid.org/0000-0001-5128-796X"}
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/logo.png" alt="" width="30" height="30"><span>spinpy</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" class="nav" aria-label="Sections">
+      <a href="#abstract">Abstract</a>
+      <a href="#overview">Overview</a>
+      <a href="#workflow">Workflow</a>
+      <a href="#features">Features</a>
+      <a href="#gallery">Interface</a>
+      <a href="#validation">Validation</a>
+      <a href="#start">Get started</a>
+      <a href="#limits">Limitations</a>
+      <a href="#cite">Cite</a>
+      <a href="#authors">Authors</a>
+      <a href="#references">References</a>
+      <a class="gh" href="https://github.com/cgt1989/spinpy" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<div class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">Software for trabecular bone <span style="white-space:nowrap">micro-CT</span></p>
+      <h1>spinpy</h1>
+      <p class="lede">Synthetic microstructures fitted to micro-CT volumes of trabecular bone, then measured and mechanically tested, with the reliability of each number stated.</p>
+      <div class="btns">
+        <a class="btn primary" href="https://github.com/cgt1989/spinpy/releases/tag/v2.7.0" rel="noopener">Download V2.7.0</a>
+        <a class="btn" href="#start">Installation</a>
+        <a class="btn" href="https://github.com/cgt1989/spinpy" rel="noopener">Repository</a>
+        <a class="btn" href="#cite">How to cite</a>
+      </div>
+      <ul class="tags" aria-label="Key facts">
+        <li><b>License</b> MIT (code)</li>
+        <li><b>Language</b> Python 3.10 or later</li>
+        <li><b>Version</b> 2.7.0 (2026-12-01)</li>
+        <li><b>Executables</b> Windows 64-bit; macOS and Linux test builds</li>
+        <li><b>Interface</b> Spanish and English</li>
+      </ul>
+    </div>
+    <figure class="win">
+      <div class="win-bar" aria-hidden="true"><i></i><i></i><i></i><span>spinpy · fit of a spinodoid to an equine VOI</span></div>
+      <img src="figs_guia/app_ajustado.png" width="1600" height="940" alt="The spinpy window after a fit: a micro-CT trabecular bone volume of interest on the left, the fitted spinodoid on the right, and a table comparing their morphometric metrics below.">
+      <figcaption class="cap-row"><span>Equine VOI (BV/TV 0.2804) and fitted spinodoid. Interface shown in Spanish.</span><a href="figs_guia/app_ajustado.png" target="_blank" rel="noopener">Open full size</a></figcaption>
+    </figure>
+  </div>
+</div>
+
+<section id="abstract" aria-labelledby="abstract-h">
+  <div class="wrap">
+    <div class="abstract">
+      <h2 id="abstract-h"><span class="secnum">1</span> Abstract</h2>
+      <p>spinpy is a voxel-first Python core for fitting synthetic microstructures of three families to volumes of interest (VOIs) of trabecular bone obtained by micro-computed tomography. The families are a spinodoid generated from a Gaussian random field (Kumar et al., 2020)<sup><a href="#ref1">[1]</a></sup>, the dual-lattice (Vafaeefar et al., 2022)<sup><a href="#ref2">[2]</a></sup>, and level-set foam (Sonon et al., 2015; Kilingar et al., 2019)<sup><a href="#ref3">[3]</a><a href="#ref4">[4]</a></sup>, the last through the optional morphoGen library. The software covers morphometry (BV/TV, BS/BV, Tb.Th, Tb.Sp, Tb.N, mean intercept length tensor and degree of anisotropy, Conn.D and SMI), periodic elastic homogenization on the voxel grid, compression testing with the Pistoia failure criterion, and export to Abaqus, ANSYS APDL and VTU. It is a Python port of the numerical half of <code>AppFinal_V2.m</code>, verified against manufactured solutions and against the original MATLAB implementation.</p>
+      <p class="kw"><b>Keywords:</b> trabecular bone, micro-CT, bone morphometry, homogenization, spinodoid</p>
+    </div>
+  </div>
+</section>
+
+<section id="overview" aria-labelledby="overview-h">
+  <div class="wrap">
+    <h2 id="overview-h"><span class="secnum">2</span> Overview</h2>
+    <div class="two">
+      <div class="prose">
+        <h3>The problem</h3>
+        <p>Synthetic microstructures are used as models of trabecular bone, but no single family reproduces every aspect of a given specimen. With the same BV/TV, the same Tb.Th and the same anisotropy, each family reproduces some features better than others. spinpy therefore fits the three families to the same VOI with one staged search and compares them with the VOI in a single table, using the same material and the same resolution.</p>
+        <p>The software also addresses a reporting problem. Many morphometry tools return a value without its uncertainty. spinpy reports the known bias of each measure next to the value, and labels each quantity in its publication report as citable, citable with reservations, or not citable.</p>
+        <h3>Scope of the current version</h3>
+        <p>Version 2.7.0 reads <code>.vtk</code> and <code>.mat</code> VOIs and micro-CT TIFF stacks (a folder of slices or a multipage file, with the voxel size read from the SkyScan log). A cube or a cylinder is cropped on a 3D view of the bone. Fitting and the finite-element test require a cube; a cylinder gives basic morphometry restricted to its domain.</p>
+        <p>The application was developed on equine sesamoid bones scanned at 51.489 µm, with support also for porcine, mouse-vertebra and femur volumes. The repository includes ten porcine subchondral bone VOIs (C1 to C5 and V1 to V5; 3.0 mm cube, 188³ voxels of 16 µm) from an open dataset<sup><a href="#refd">[D]</a></sup>, so the installation can be checked without proprietary data.</p>
+      </div>
+      <div class="prose">
+        <h3>Limitations of this version</h3>
+        <ul>
+          <li>The absolute mechanical values (apparent modulus, failure load, stresses) have been verified numerically but <strong>have not been compared with mechanical tests of the bone the VOIs come from</strong>. They should be read as relative comparisons between structures under one loading condition, not as predictions for a real specimen.</li>
+          <li>Segmentation is a global threshold, which is the largest source of uncertainty in the workflow. The application states which threshold was applied.</li>
+          <li>The Pistoia criterion was calibrated for compression of the human distal radius<sup><a href="#ref5">[5]</a></sup>. Its two parameters are not physical constants.</li>
+          <li>The Windows executable is licensed GPL-3.0 because it bundles PyQt5; the source code is MIT. The macOS and Linux builds are test builds whose interface has not been tried by hand on a physical desktop.</li>
+          <li>Code, docstrings and the long reports of the repository are written in Spanish. The interface is available in Spanish and English.</li>
+        </ul>
+        <p>The full list is in <a href="#limits">section 8</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="workflow" aria-labelledby="workflow-h">
+  <div class="wrap">
+    <h2 id="workflow-h"><span class="secnum">3</span> Workflow</h2>
+    <p class="prose">The panels of the application follow the order of the analysis. The same stages can be called from Python.</p>
+
+    <div class="phase">
+      <h3 class="phase-title"><b>Phase 1</b>Input and cropping</h3>
+      <div class="grid">
+        <article class="card"><h3><span class="step">1.1</span>Load</h3><p>A folder of micro-CT TIFF slices, a multipage TIFF, or a <code>.vtk</code> or <code>.mat</code> VOI. The scale is read from the SkyScan log when present.</p></article>
+        <article class="card"><h3><span class="step">1.2</span>Segment and orient</h3><p>Global threshold, followed by framing of the bone along its principal axes (PCA).</p></article>
+        <article class="card"><h3><span class="step">1.3</span>Crop the VOI</h3><p>A cube (by its side or its volume) or a cylinder (by radius and height, axis along PC1, PC2 or PC3), moved through the bone. BV/TV, three sections and the BV/TV profile are shown before confirming.</p></article>
+      </div>
+    </div>
+
+    <div class="phase">
+      <h3 class="phase-title"><b>Phase 2</b>Characterization and fitting</h3>
+      <div class="grid">
+        <article class="card"><h3><span class="step">2.1</span>Measure</h3><p>BV/TV, BS/BV, BS/PV, Tb.Th, Tb.Sp, Tb.N, MIL tensor and DA, Conn.D, SMI, local thickness, pore size, Ellipsoid Factor and principal curvatures of the interface.</p></article>
+        <article class="card"><h3><span class="step">2.2</span>Fit</h3><p>Staged search for the parameters that best reproduce the VOI, with replicas under fresh seeds, a self-consistent noise floor and an optional mechanical tie-break.</p></article>
+        <article class="card"><h3><span class="step">2.3</span>Compare families</h3><p>Spinodoid, dual-lattice and level-set foam are fitted to the same VOI and tabulated against it. Errors are not comparable across families, since each is fitted in its own search space.</p></article>
+      </div>
+    </div>
+
+    <div class="phase">
+      <h3 class="phase-title"><b>Phase 3</b>Mechanics</h3>
+      <div class="grid">
+        <article class="card"><h3><span class="step">3.1</span>Homogenize</h3><p>Elastic tensor by periodic unit cell on the voxel grid, with algebraic multigrid and a residual check.</p></article>
+        <article class="card"><h3><span class="step">3.2</span>Compression test</h3><p>Finite-element test along X, Y, Z or all three axes, with von Mises and effective-strain fields on a common colour scale for the bone and the candidate, and failure load by the Pistoia criterion.</p></article>
+        <article class="card"><h3><span class="step">3.3</span>Loads and supports</h3><p>Forces, pressures, moments and prescribed displacements chosen with the mouse, solved on the VOI and on each family, with an angle sweep.</p></article>
+        <article class="card"><h3><span class="step">3.4</span>Simulate</h3><p>In silico bone loss (thinning, loss of thin trabeculae, disuse, recovery) and progressive failure on the digital twin of the VOI.</p></article>
+      </div>
+    </div>
+
+    <div class="phase">
+      <h3 class="phase-title"><b>Phase 4</b>Reporting and export</h3>
+      <div class="grid">
+        <article class="card"><h3><span class="step">4.1</span>Report</h3><p>A publication report in Spanish and English (Markdown and PDF) whose methods text is written from the values actually used.</p></article>
+        <article class="card"><h3><span class="step">4.2</span>Export</h3><p>Hexahedral or TET10 solid to Abaqus, ANSYS APDL, VTU and STL, and the full compression test to FEBio 4 (<code>.feb</code>).</p></article>
+        <article class="card"><h3><span class="step">4.3</span>Batch and statistics</h3><p>Variance between and within specimens, ICC, effective N and equivalence by TOST.</p></article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" aria-labelledby="features-h">
+  <div class="wrap">
+    <h2 id="features-h"><span class="secnum">4</span> Main features</h2>
+    <div class="grid">
+      <article class="card"><span class="tag">Generation</span><h3>Three microstructure families</h3><p>Spinodoid (Gaussian random field), dual-lattice (dual network of a Delaunay tessellation) and level-set foam (distance fields of packed ellipsoids, via the optional morphoGen library).</p></article>
+      <article class="card"><span class="tag">Measurement</span><h3>Biases reported with the value</h3><p>The documented biases include an underestimation of local thickness of about 30 % at 3 to 4 voxels, a discretization bias of about −15 % in SMI together with its confounding by concavity<sup><a href="#ref11">[11]</a></sup>, and a MIL noise floor near DA ≈ 1.07.</p></article>
+      <article class="card"><span class="tag">Fitting</span><h3>A measured noise floor</h3><p>The generator is stochastic. The same parameters under K seeds give the floor below which differences between structures carry no information.</p></article>
+      <article class="card"><span class="tag">Mechanics</span><h3>Built-in FE engines</h3><p>The application solver, NGSolve (recommended), scikit-fem, and, if installed, FEniCSx and SfePy, on brick or smooth quadratic-tetrahedron meshes, linear or nonlinear. Several engines can be compared on the same mesh.</p></article>
+      <article class="card"><span class="tag">Mechanics</span><h3>Loads chosen with the mouse</h3><p>Supports and loads picked on the cube or on the bone surface, with templates for compression, tension, shear, bending, torsion and point load, and undo and redo.</p></article>
+      <article class="card"><span class="tag">Reporting</span><h3>Citability labels</h3><p>The maximum of a von Mises field does not converge with the mesh, so the report cites the 99th percentile of the surface layer and marks each value as citable, citable with reservations, or not citable.</p></article>
+      <article class="card"><span class="tag">Reproducibility</span><h3>Provenance of every number</h3><p>Saved results carry the version, family, scheme, seed and wave number (and the morphoGen version for level-set foam), plus a SHA-256 fingerprint of each mask, so that a structure can be regenerated bit for bit.</p></article>
+      <article class="card"><span class="tag">Statistics</span><h3>Replicas are not specimens</h3><p>The statistics module computes the effective N and reports it before the number of rows, because treating K replicas as K specimens is pseudoreplication.</p></article>
+      <article class="card"><span class="tag">Validation</span><h3>Procedure for physical tests</h3><p><code>spinpy.validacion_exp</code> compares predicted and measured values (concordance correlation, Bland-Altman on a log scale, calibration of the tissue modulus with cross-validation), with acceptance criteria declared before the data are examined.</p></article>
+      <article class="card"><span class="tag">Usability</span><h3>Bilingual interface</h3><p>Spanish and English, switched from the Language menu without losing the loaded VOI. Metric names are kept in their international notation.</p></article>
+      <article class="card"><span class="tag">Usability</span><h3>Library installer</h3><p>Since V2.7.0 a button installs the optional libraries (morphoGen, NGSolve, scikit-fem, SfePy) with <code>pip</code> into the Python that runs the application, without a restart. The executables cannot do this.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="gallery" aria-labelledby="gallery-h">
+  <div class="wrap">
+    <h2 id="gallery-h"><span class="secnum">5</span> Interface gallery</h2>
+    <p class="prose">The animations are screen captures of the interface itself, regenerated by a script of the repository. They load on demand. Static captures show the Spanish interface.</p>
+    <div class="tabs" id="gallery-tabs">
+      <div role="tablist" aria-label="Interface gallery">
+        <button role="tab" id="tab-crop" aria-controls="panel-crop" aria-selected="true">VOI cropping</button>
+        <button role="tab" id="tab-explore" aria-controls="panel-explore" aria-selected="false" tabindex="-1">Design space</button>
+        <button role="tab" id="tab-fit" aria-controls="panel-fit" aria-selected="false" tabindex="-1">Fitting</button>
+        <button role="tab" id="tab-mech" aria-controls="panel-mech" aria-selected="false" tabindex="-1">Compression test</button>
+        <button role="tab" id="tab-methods" aria-controls="panel-methods" aria-selected="false" tabindex="-1">Method comparison</button>
+        <button role="tab" id="tab-panel" aria-controls="panel-panel" aria-selected="false" tabindex="-1">Control panel</button>
+      </div>
+
+      <div role="tabpanel" id="panel-crop" aria-labelledby="tab-crop" tabindex="0">
+        <figure class="win">
+          <div class="win-bar" aria-hidden="true"><i></i><i></i><i></i><span>Loading a folder of TIFF slices and cropping the VOI</span></div>
+          <div class="shot"><img src="assets/img/poster_00_recorte_en.png" data-gif="media/00_recorte_en.gif" width="960" height="691" alt="Animation: a folder of micro-CT TIFF slices is loaded, a cube and then a cylinder are moved through the bone while BV/TV, three sections and the BV/TV profile are updated."></div>
+          <figcaption class="cap-row"><span>The first step of the analysis, with the real porcine VOI of the repository.</span><a href="media/00_recorte_en.gif" target="_blank" rel="noopener">Open full size</a></figcaption>
+        </figure>
+      </div>
+
+      <div role="tabpanel" id="panel-explore" aria-labelledby="tab-explore" tabindex="0" hidden>
+        <figure class="win">
+          <div class="win-bar" aria-hidden="true"><i></i><i></i><i></i><span>Exploring the spinodoid design space</span></div>
+          <div class="shot"><img src="assets/img/poster_01_explorar_en.png" data-gif="media/01_explorar_en.gif" width="960" height="562" loading="lazy" alt="Animation: density, wave number and cone angles are changed with sliders and the spinodoid is regenerated for the isotropic, columnar and lamellar classes."></div>
+          <figcaption class="cap-row"><span>Density, wave number and the three cone angles define the structure; each change is regenerated on the spot.</span><a href="media/01_explorar_en.gif" target="_blank" rel="noopener">Open full size</a></figcaption>
+        </figure>
+      </div>
+
+      <div role="tabpanel" id="panel-fit" aria-labelledby="tab-fit" tabindex="0" hidden>
+        <figure class="win">
+          <div class="win-bar" aria-hidden="true"><i></i><i></i><i></i><span>Fitting a spinodoid to an equine VOI</span></div>
+          <div class="shot"><img src="assets/img/poster_02_ajuste_en.png" data-gif="media/02_ajuste_en.gif" width="960" height="562" loading="lazy" alt="Animation: a micro-CT VOI is loaded, a staged fit runs, and a table compares the bone and the fitted spinodoid metric by metric while both 3D views rotate together."></div>
+          <figcaption class="cap-row"><span>Staged search; the table compares bone and candidate metric by metric.</span><a href="media/02_ajuste_en.gif" target="_blank" rel="noopener">Open full size</a></figcaption>
+        </figure>
+      </div>
+
+      <div role="tabpanel" id="panel-mech" aria-labelledby="tab-mech" tabindex="0" hidden>
+        <figure class="win">
+          <div class="win-bar" aria-hidden="true"><i></i><i></i><i></i><span>Finite-element compression test</span></div>
+          <div class="shot"><img src="assets/img/poster_03_mecanica_en.png" data-gif="media/03_mecanica_en.gif" width="960" height="562" loading="lazy" alt="Animation: the von Mises stress field of a compression test shown on the bone and on the candidate with the same colour scale."></div>
+          <figcaption class="cap-row"><span>Effective strain and von Mises fields on one colour scale for bone and candidate.</span><a href="media/03_mecanica_en.gif" target="_blank" rel="noopener">Open full size</a></figcaption>
+        </figure>
+      </div>
+
+      <div role="tabpanel" id="panel-methods" aria-labelledby="tab-methods" tabindex="0" hidden>
+        <figure class="win">
+          <div class="win-bar" aria-hidden="true"><i></i><i></i><i></i><span>Fit with all methods (Spanish interface)</span></div>
+          <div class="shot"><img src="figs_guia/app_metodos_comparativa.png" width="1700" height="900" loading="lazy" alt="Dialog with four fitting methods side by side, each with its 3D structure, a table of metrics against the VOI, its error, and a button to use that fit."></div>
+          <figcaption class="cap-row"><span>One column per method, with its structure, metrics against the VOI and error. Errors are not comparable between methods that use a different number of terms.</span><a href="figs_guia/app_metodos_comparativa.png" target="_blank" rel="noopener">Open full size</a></figcaption>
+        </figure>
+      </div>
+
+      <div role="tabpanel" id="panel-panel" aria-labelledby="tab-panel" tabindex="0" hidden>
+        <figure class="win">
+          <div class="win-bar" aria-hidden="true"><i></i><i></i><i></i><span>Control panel, top to bottom (Spanish interface)</span></div>
+          <div class="shot tall narrow"><img src="figs_guia/app_panel.png" width="330" height="2421" loading="lazy" alt="The full control panel of the application, from the reference VOI and spinodoid parameters at the top to the batch and variance section at the bottom."></div>
+          <figcaption class="cap-row"><span>The panel follows the order of the work. Scroll inside the frame to see all of it.</span><a href="figs_guia/app_panel.png" target="_blank" rel="noopener">Open full size</a></figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="validation" aria-labelledby="validation-h">
+  <div class="wrap">
+    <h2 id="validation-h"><span class="secnum">6</span> Verification and validation</h2>
+    <div class="prose">
+      <p>Everything in this section is documented in the repository. It concerns numerical verification and agreement between programs. It does not include a comparison with mechanical tests of bone (see <a href="#limits">section 8</a>).</p>
+      <p>The test suite has 38 blocks with tolerances declared before measuring (topology, SMI, thickness, mechanics, Pistoia, TIFF stacks, curvature, Ellipsoid Factor, dual-lattice, level-set foam, provenance, loads and supports, among others). It runs on every pull request and every change to <code>main</code>, on Linux with Python 3.11 and 3.13 and on Windows and macOS with 3.13. Two findings are documented and marked as strict expected failures: the slab thickness of block 04 comes out one voxel larger, and the Gibson-Ashby exponent of block 05 comes out near 3.9. The verification report of 2026-09-01 lists 61 of 66 checks within tolerance, with those findings as the exceptions (<a href="validacion_literatura/Verificacion_spinpy.pdf">PDF, in Spanish</a>).</p>
+    </div>
+
+    <div class="tbl">
+      <table>
+        <caption>Agreement with the original MATLAB implementation (scripts in <code>validacion/</code>, outputs in <code>resultados/</code>)</caption>
+        <thead><tr><th scope="col">What is checked</th><th scope="col">Result</th></tr></thead>
+        <tbody>
+          <tr><td>Morphometry on real VOIs</td><td class="num">5.9 × 10⁻¹⁴ % in everything that does not go through marching cubes</td></tr>
+          <tr><td>Elastic tensor against Backus averaging</td><td class="num">2.7 × 10⁻¹⁵ relative difference</td></tr>
+          <tr><td>Error function, over 1173 pairs</td><td class="num">3.55 × 10⁻¹⁶</td></tr>
+          <tr><td>Fit search grids</td><td>Exact</td></tr>
+          <tr><td>von Mises under uniaxial stress</td><td class="num">1.000000000000</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="two">
+      <div class="prose">
+        <h3>Comparison with BoneJ 7.2.2</h3>
+        <ul>
+          <li>BV/TV agrees to machine precision, since both tools see the same mask.</li>
+          <li>BS differs by up to 46 %, which is a difference of convention: BoneJ closes the surface against the volume boundary and spinpy does not. With the convention matched, the difference falls to ±6 %.</li>
+          <li>DA uses different scales in the two tools, although both rank the specimens in the same order.</li>
+          <li>SMI cannot be compared: BoneJ withdrew it in version 2, in line with the criticism that it is confounded by concavity<sup><a href="#ref11">[11]</a></sup>.</li>
+          <li>Segmentation uncertainty exceeds the differences between implementations: moving the threshold by ±15 % moves Tb.Th by 62 %, against the ±6 % that separates the two tools.</li>
+        </ul>
+      </div>
+      <div class="prose">
+        <h3>Comparison with FEBio 4.5 and between FE engines</h3>
+        <p>Every mechanical analysis of the application was solved again with FEBio<sup><a href="#ref12">[12]</a></sup> on the same discrete problem, for a porcine VOI (V1) and for the spinodoid and dual-lattice fitted to it. The differences lie between 10⁻¹¹ and 10⁻⁷, within tolerances declared beforehand, and the progressive-failure loop breaks the same elements in 33 steps. The five built-in engines also agree with one another on the protocol tested.</p>
+        <p>These results show that spinpy solves the problems it poses correctly. They do not show that those problems represent real bone, because the voxel mesh, the homogeneous isotropic tissue, the boundary conditions and the Pistoia criterion are assumptions shared by both programs.</p>
+      </div>
+    </div>
+
+    <figure class="win">
+      <div class="win-bar" aria-hidden="true"><i></i><i></i><i></i><span>Relative difference between spinpy and FEBio, by quantity and analysis</span></div>
+      <div class="shot tall"><img src="assets/img/febio_coincidencia.png" width="1901" height="2007" loading="lazy" alt="Dot plot on a logarithmic axis of the absolute relative difference between spinpy and FEBio for the VOI, the spinodoid and the dual-lattice in each analysis, all well to the left of the black marks that show the declared tolerances."></div>
+      <figcaption class="cap-row"><span>Each point is a quantity in one structure; the black marks are the tolerances declared before the first comparison.</span><a href="assets/img/febio_coincidencia.png" target="_blank" rel="noopener">Open full size</a></figcaption>
+    </figure>
+
+    <div class="prose" style="margin-top:1.5rem">
+      <h3>Replication of the method</h3>
+      <p>The spinodoid generator is the method of Kumar et al.<sup><a href="#ref1">[1]</a></sup>, not a new one. The <code>Test/</code> folder places the published figures next to the same figures regenerated with this code and evaluates falsifiable predictions from each article: the cone union and the four classes, the bounds of every elastic surface (Voigt and Hashin-Shtrikman), and the curvature profile against a nodal surface with exact curvatures. The provenance and licence of every reference figure are recorded in <code>Test/referencia/FUENTES.md</code>.</p>
+      <p>Documentation: <a href="MANUAL_spinpy.pdf">module manual (PDF, generated from the docstrings, in Spanish)</a> and the <a href="https://github.com/cgt1989/spinpy/blob/main/comparativa_febio/porcino/INFORME.pdf" rel="noopener">FEBio campaign</a> and <a href="https://github.com/cgt1989/spinpy/blob/main/comparativa_motores/INFORME.pdf" rel="noopener">engine comparison</a> reports.</p>
+    </div>
+  </div>
+</section>
+
+<section id="start" aria-labelledby="start-h">
+  <div class="wrap">
+    <h2 id="start-h"><span class="secnum">7</span> Getting started</h2>
+    <div class="tabs" id="install-tabs">
+      <div role="tablist" aria-label="Installation options">
+        <button role="tab" id="tab-win" aria-controls="panel-win" aria-selected="true">Windows</button>
+        <button role="tab" id="tab-py" aria-controls="panel-py" aria-selected="false" tabindex="-1">Python</button>
+        <button role="tab" id="tab-unix" aria-controls="panel-unix" aria-selected="false" tabindex="-1">macOS and Linux</button>
+        <button role="tab" id="tab-api" aria-controls="panel-api" aria-selected="false" tabindex="-1">From Python</button>
+        <button role="tab" id="tab-cli" aria-controls="panel-cli" aria-selected="false" tabindex="-1">Command line</button>
+      </div>
+
+      <div role="tabpanel" id="panel-win" aria-labelledby="tab-win" tabindex="0">
+        <div class="prose">
+          <p>A 64-bit executable needs neither Python nor any dependency. It installs into the user folder and does not ask for an administrator password. Download <code>spinpy-V2.7.0-instalador.exe</code> (or <code>spinpy-V2.7.0-windows.zip</code>, the same application without installing) from the <a href="https://github.com/cgt1989/spinpy/releases/tag/v2.7.0" rel="noopener">release page</a>. It occupies about 650 MB once installed and saves its output to <code>Documents\spinpy</code>.</p>
+          <p>If something fails on a given computer, the start menu has a shortcut named "spinpy - autocomprobación" (self-test) that exercises every computation path and writes a report to <code>Documents/spinpy/autocomprobacion.txt</code>. It can also be launched from the console:</p>
+        </div>
+        <div class="code"><pre><code>spinpy.exe --autocomprobacion</code></pre><button class="copy" type="button">Copy</button></div>
+        <p class="note">The executable is distributed under GPL-3.0 because it includes PyQt5. Use is unrestricted and what you produce with it is yours; redistribution of the executable is subject to that licence. The executable does not include morphoGen, so the level-set foam family is unavailable in it.</p>
+      </div>
+
+      <div role="tabpanel" id="panel-py" aria-labelledby="tab-py" tabindex="0" hidden>
+        <div class="prose"><p>The core needs <code>numpy</code>, <code>scipy</code>, <code>scikit-image</code> and <code>pyvista</code> and does not import Qt. Python 3.10 or later is required.</p></div>
+        <div class="code"><pre><code>git clone https://github.com/cgt1989/spinpy.git
+cd spinpy
+pip install -e .</code></pre><button class="copy" type="button">Copy</button></div>
+        <div class="prose"><p>Extras are installed as needed. <code>pyamg</code> is listed as an extra but is needed in practice: without it the solver falls back to conjugate gradient with a Jacobi preconditioner, which does not converge with the 10⁻⁶ contrast between bone and void.</p></div>
+        <div class="code"><pre><code>pip install -e ".[elastico]"   # multigrid: homogenization and FE test
+pip install -e ".[malla]"      # TET10 meshing
+pip install -e ".[lote]"       # batch and statistics
+pip install -e ".[gui]"        # graphical interface
+pip install -e ".[informe]"    # report PDF and figures
+pip install -e ".[level-set]"  # third family (morphoGen: Python 3.12 or later, GPL)
+pip install -e ".[todo]"       # everything</code></pre><button class="copy" type="button">Copy</button></div>
+        <div class="prose"><p>With the <code>gui</code> extra installed, the graphical interface is launched with:</p></div>
+        <div class="code"><pre><code>python visor.py</code></pre><button class="copy" type="button">Copy</button></div>
+        <p class="note">morphoGen is licensed GPL-3.0-or-later. The spinpy core stays MIT because it does not import morphoGen unless that family is chosen; anyone redistributing spinpy together with it is subject to the GPL on the combined work.</p>
+      </div>
+
+      <div role="tabpanel" id="panel-unix" aria-labelledby="tab-unix" tabindex="0" hidden>
+        <p class="note">Both builds are test builds. They are built and pass the self-test on GitHub Actions runners, but the graphical interface has not been tried by hand on a Mac with a screen or on a Linux desktop.</p>
+        <h4>macOS (Apple Silicon and Intel)</h4>
+        <div class="prose"><p>Download the file that matches the processor: <code>spinpy-V2.7.0-macos-arm64-PRUEBA.zip</code> or <code>spinpy-V2.7.0-macos-x86_64-PRUEBA.zip</code>. The application is neither signed nor notarised. The first time, right-click <code>spinpy.app</code> and choose "Open", or remove the quarantine attribute:</p></div>
+        <div class="code"><pre><code>xattr -dr com.apple.quarantine spinpy.app</code></pre><button class="copy" type="button">Copy</button></div>
+        <h4>Linux (x86_64)</h4>
+        <div class="prose"><p>Qt needs some system libraries that are not bundled. On Debian or Ubuntu:</p></div>
+        <div class="code"><pre><code>sudo apt install libgl1 libxkbcommon-x11-0 libxcb-cursor0 \
+     libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \
+     libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libegl1</code></pre><button class="copy" type="button">Copy</button></div>
+        <div class="code"><pre><code>tar -xzf spinpy-V2.7.0-linux-x86_64.tar.gz
+./spinpy-V2.7.0-linux-x86_64/spinpy</code></pre><button class="copy" type="button">Copy</button></div>
+      </div>
+
+      <div role="tabpanel" id="panel-api" aria-labelledby="tab-api" tabindex="0" hidden>
+        <div class="prose"><p>The Python API is in Spanish, like the rest of the code.</p></div>
+        <div class="code"><pre><code>from spinpy import leer_voi, morfometria, ajustar_spinodoide
+
+VOI, spacing = leer_voi("VOI_medio_cubico.vtk")
+m = morfometria(VOI, spacing, extra=True)
+print(m["BVTV"], m["TbTh"], m["DA"], m["ConnD"])
+
+r = ajustar_spinodoide(VOI, spacing, modo="completo")
+print(r["parametros"], r["error"])</code></pre><button class="copy" type="button">Copy</button></div>
+        <div class="prose"><p>To check an installation without your own data, the repository ships the ten porcine VOIs<sup><a href="#refd">[D]</a></sup>. The script verifies the file fingerprint, measures the morphometry and runs a compression test along z, reporting the apparent modulus and the Pistoia failure load. The central crop is meant for learning the workflow; use the whole VOI to quote values.</p></div>
+        <div class="code"><pre><code>python ejemplos/inicio_rapido.py                       # VOI_V1, central 64^3 cube
+python ejemplos/inicio_rapido.py --voi C3 --lado 96
+python ejemplos/inicio_rapido.py --voi V1 --lado 187   # whole VOI</code></pre><button class="copy" type="button">Copy</button></div>
+        <p class="prose">A notebook is also available at <a href="https://github.com/cgt1989/spinpy/blob/main/ejemplos/spinpy_inicio.ipynb" rel="noopener"><code>ejemplos/spinpy_inicio.ipynb</code></a>, and the repository includes a development container.</p>
+      </div>
+
+      <div role="tabpanel" id="panel-cli" aria-labelledby="tab-cli" tabindex="0" hidden>
+        <div class="code"><pre><code>spinpy-lote folder_with_VOIs --replicas 20 --salida results
+spinpy-informe resultados_sesion.json        # rebuilds the report from a JSON
+spinpy-validar-exp predicciones.csv          # comparison with physical tests</code></pre><button class="copy" type="button">Copy</button></div>
+        <div class="prose"><p>The finite-element engines can also be run from the command line, solving the same mesh with several engines at once:</p></div>
+        <div class="code"><pre><code>python -m spinpy.fem VOI.vtk --protocolo app tapia2026 --malla hex8 tet10 --motores app ngsolve</code></pre><button class="copy" type="button">Copy</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="limits" aria-labelledby="limits-h">
+  <div class="wrap">
+    <h2 id="limits-h"><span class="secnum">8</span> Limitations and pending work</h2>
+    <div class="two">
+      <div class="prose">
+        <h3>Limitations documented in the repository</h3>
+        <ul>
+          <li><strong>No experimental validation of the absolute mechanical values.</strong> A procedure for it exists (<code>spinpy.validacion_exp</code>), but no comparison with physical tests has been performed.</li>
+          <li><strong>Loads chosen with the mouse</strong> are checked against closed-form solutions and by force and moment equilibrium, not against physical tests. With a concentrated force or a prescribed displacement the Pistoia factor is a relative index, not a failure load.</li>
+          <li><strong>Segmentation is a global threshold.</strong></li>
+          <li><strong>Spinodoid family.</strong> A single characteristic length gives a uniform trabecular thickness, whereas bone thickness is not uniform. A spinodoid matching BV/TV, Tb.Th and DA can be considerably softer than the bone it was fitted to. Vafaeefar et al.<sup><a href="#ref2">[2]</a></sup> also report that spinodoid and gyroid structures calibrated to the same BV/TV showed lower effective mechanical properties than trabecular bone.</li>
+          <li><strong>Level-set foam</strong> is validated only on four porcine subchondral VOIs of one dataset, with a single mechanical realisation per VOI and no external mechanical reference. It says nothing yet about the equine sesamoid. Its fit is a first pass, less calibrated than that of the other two families.</li>
+          <li>Below a relative density of about 0.25 (isotropic class), periodic homogenization does not reach the declared tolerance; the application reports it.</li>
+          <li>The apparent modulus of the fitted candidates is not mesh-converged in the way the VOI is, so their stiffness at 40³ is to be cited with reservations.</li>
+        </ul>
+      </div>
+      <div class="prose">
+        <h3>Known issue and pending items</h3>
+        <ul>
+          <li>On macOS with Apple Silicon, one test of mesh-based measurement fails in automated verification (BS +2.34 % against a 1 % tolerance). Until this is clarified, the mesh mode should not be used on macOS for values to be quoted; the voxel mode is not affected.</li>
+          <li>The Pareto, Bayesian and MOBO optimizers remain in MATLAB only.</li>
+          <li>Migration of the interface from PyQt5 (GPL v3) to PySide6 (LGPL) is noted as pending in the repository licence file. It would not by itself give a binary without copyleft, because <code>pymeshfix</code> is GPL v3 and <code>tetgen</code> derives from AGPL code.</li>
+          <li>The published executables do not include morphoGen. The level-set foam family is untested on macOS with an Intel processor, where its installation failed in continuous integration.</li>
+          <li>The interface of the macOS and Linux builds has not been exercised by hand on a physical desktop.</li>
+          <li>The DOI of an archived release (Zenodo) is pending.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cite" aria-labelledby="cite-h">
+  <div class="wrap">
+    <h2 id="cite-h"><span class="secnum">9</span> How to cite</h2>
+    <p class="prose">If you use this software, cite it with the metadata of <a href="https://github.com/cgt1989/spinpy/blob/main/CITATION.cff" rel="noopener"><code>CITATION.cff</code></a>. The title is reproduced as it appears there, in Spanish; it can be rendered in English as "spinpy: fitting of synthetic microstructures to trabecular bone VOIs". No DOI has been assigned yet.</p>
+    <div class="cite-grid">
+      <div class="cite-box">
+        <h3>Plain text</h3>
+        <div class="code"><pre><code>Gonzalez-Torres, C., Ortiz-Puerta, D., &amp; Sarabia-Vallejos, M. A. (2026). spinpy: ajuste de microestructuras sinteticas a VOIs de hueso trabecular (Version 2.7.0) [Computer software]. https://github.com/cgt1989/spinpy. DOI: [pending].</code></pre><button class="copy" type="button">Copy</button></div>
+      </div>
+      <div class="cite-box">
+        <h3>BibTeX</h3>
+        <div class="code"><pre><code>@software{gonzalez_torres_spinpy_2026,
+  author  = {Gonzalez-Torres, Carlos and Ortiz-Puerta, David and Sarabia-Vallejos, Mauricio A.},
+  title   = {spinpy: ajuste de microestructuras sinteticas a VOIs de hueso trabecular},
+  year    = {2026},
+  version = {2.7.0},
+  url     = {https://github.com/cgt1989/spinpy},
+  note    = {DOI pending}
+}</code></pre><button class="copy" type="button">Copy</button></div>
+      </div>
+    </div>
+    <div class="prose">
+      <p>Methodological sources implemented by the software, as listed in the repository: the spinodoid generator<sup><a href="#ref1">[1]</a></sup>, the dual-lattice<sup><a href="#ref2">[2]</a></sup>, level-set foam<sup><a href="#ref3">[3]</a><a href="#ref4">[4]</a></sup>, the failure criterion<sup><a href="#ref5">[5]</a></sup>, Conn.D<sup><a href="#ref8">[8]</a></sup>, local thickness<sup><a href="#ref9">[9]</a></sup> and the Ellipsoid Factor<sup><a href="#ref10">[10]</a></sup>. The periodic homogenization method of Andreassen and Andreasen (2014) and the MIL tensor of Harrigan and Mann (1984) are also listed in <code>CITATION.cff</code>; their records are not reproduced here because they could not be confirmed in full in PubMed or Consensus.</p>
+    </div>
+  </div>
+</section>
+
+<section id="authors" aria-labelledby="authors-h">
+  <div class="wrap">
+    <h2 id="authors-h"><span class="secnum">10</span> Authors and contact</h2>
+    <div class="authors">
+      <div class="author"><h3>Carlos Gonzalez-Torres</h3><p>Universidad de Valparaiso</p><p><a href="https://orcid.org/0000-0002-7765-6388" rel="noopener">ORCID 0000-0002-7765-6388</a></p></div>
+      <div class="author"><h3>David Ortiz-Puerta</h3><p class="pending">Affiliation pending</p><p><a href="https://orcid.org/0000-0001-6285-3066" rel="noopener">ORCID 0000-0001-6285-3066</a></p></div>
+      <div class="author"><h3>Mauricio A. Sarabia-Vallejos</h3><p class="pending">Affiliation pending</p><p><a href="https://orcid.org/0000-0001-5128-796X" rel="noopener">ORCID 0000-0001-5128-796X</a></p></div>
+    </div>
+    <div class="prose">
+      <p>Names are given as they appear in their public ORCID records. Those records do not declare an affiliation for the second and third authors, so none is stated here, in agreement with <code>CITATION.cff</code>.</p>
+      <p><strong>Contact.</strong> Bug reports and questions go through the <a href="https://github.com/cgt1989/spinpy/issues" rel="noopener">issue tracker</a>; the "Error" form asks for a minimal VOI and the output of the self-test. Contributions are described in <a href="https://github.com/cgt1989/spinpy/blob/main/CONTRIBUTING.md" rel="noopener"><code>CONTRIBUTING.md</code></a>, which includes an English summary and the procedure for adding an FE engine with one file and one table row.</p>
+    </div>
+  </div>
+</section>
+
+<section id="references" aria-labelledby="references-h">
+  <div class="wrap">
+    <h2 id="references-h"><span class="secnum">11</span> Selected references</h2>
+    <p class="prose">Each record was checked against PubMed (PMID, journal, year, volume and pages) or, for works not indexed there, against the SciSpace record (DOI, journal and year).</p>
+    <ol class="refs">
+      <li id="ref1">Kumar S, Tan S, Zheng L, Kochmann DM. Inverse-designed spinodoid metamaterials. <i>npj Comput Mater</i>. 2020;6:73. <span class="links"><a href="https://doi.org/10.1038/s41524-020-0341-6" rel="noopener">DOI</a> · record checked in SciSpace</span></li>
+      <li id="ref2">Vafaeefar M, Moerman KM, Kavousi M, Vaughan TJ. A morphological, topological and mechanical investigation of gyroid, spinodoid and dual-lattice algorithms as structural models of trabecular bone. <i>J Mech Behav Biomed Mater</i>. 2023;138:105584. <span class="links"><a href="https://doi.org/10.1016/j.jmbbm.2022.105584" rel="noopener">DOI</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/36436405/" rel="noopener">PubMed 36436405</a></span></li>
+      <li id="ref3">Sonon B, François B, Massart T. An advanced approach for the generation of complex cellular material representative volume elements using distance fields and level sets. <i>Comput Mech</i>. 2015. <span class="links"><a href="https://doi.org/10.1007/s00466-015-1168-8" rel="noopener">DOI</a> · record checked in SciSpace</span></li>
+      <li id="ref4">Kilingar NG, et al. Computational generation of open-foam representative volume elements with morphological control using distance fields. <i>Eur J Mech A Solids</i>. 2019. <span class="links"><a href="https://doi.org/10.1016/j.euromechsol.2019.103847" rel="noopener">DOI</a> · record checked in SciSpace</span></li>
+      <li id="ref5">Pistoia W, van Rietbergen B, Lochmüller EM, Lill CA, Eckstein F, Rüegsegger P. Estimation of distal radius failure load with micro-finite element analysis models based on three-dimensional peripheral quantitative computed tomography images. <i>Bone</i>. 2002;30(6):842-848. <span class="links"><a href="https://doi.org/10.1016/s8756-3282(02)00736-6" rel="noopener">DOI</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/12052451/" rel="noopener">PubMed 12052451</a></span></li>
+      <li id="ref6">Bouxsein ML, Boyd SK, Christiansen BA, Guldberg RE, Jepsen KJ, Müller R. Guidelines for assessment of bone microstructure in rodents using micro-computed tomography. <i>J Bone Miner Res</i>. 2010;25(7):1468-1486. Used by spinpy as the reporting checklist for micro-CT morphometry; the guidelines were written for ex vivo rodent specimens. <span class="links"><a href="https://doi.org/10.1002/jbmr.141" rel="noopener">DOI</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/20533309/" rel="noopener">PubMed 20533309</a></span></li>
+      <li id="ref7">Erdemir A, Guess TM, Halloran J, Tadepalli SC, Morrison TM. Considerations for reporting finite element analysis studies in biomechanics. <i>J Biomech</i>. 2012;45(4):625-633. <span class="links"><a href="https://doi.org/10.1016/j.jbiomech.2011.11.038" rel="noopener">DOI</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/22236526/" rel="noopener">PubMed 22236526</a></span></li>
+      <li id="ref8">Odgaard A, Gundersen HJ. Quantification of connectivity in cancellous bone, with special emphasis on 3-D reconstructions. <i>Bone</i>. 1993;14(2):173-182. <span class="links"><a href="https://doi.org/10.1016/8756-3282(93)90245-6" rel="noopener">DOI</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/8334036/" rel="noopener">PubMed 8334036</a></span></li>
+      <li id="ref9">Hildebrand T, Rüegsegger P. A new method for the model-independent assessment of thickness in three-dimensional images. <i>J Microsc</i>. 1997;185:67. <span class="links"><a href="https://doi.org/10.1046/j.1365-2818.1997.1340694.x" rel="noopener">DOI</a> · record checked in SciSpace</span></li>
+      <li id="ref10">Doube M. The Ellipsoid Factor for quantification of rods, plates, and intermediate forms in 3D geometries. <i>Front Endocrinol</i>. 2015;6:15. <span class="links"><a href="https://doi.org/10.3389/fendo.2015.00015" rel="noopener">DOI</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/25762979/" rel="noopener">PubMed 25762979</a></span></li>
+      <li id="ref11">Salmon PL, Ohlsson C, Shefelbine SJ, Doube M. Structure model index does not measure rods and plates in trabecular bone. <i>Front Endocrinol</i>. 2015;6:162. <span class="links"><a href="https://doi.org/10.3389/fendo.2015.00162" rel="noopener">DOI</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/26528241/" rel="noopener">PubMed 26528241</a></span></li>
+      <li id="ref12">Maas SA, Ellis BJ, Ateshian GA, Weiss JA. FEBio: finite elements for biomechanics. <i>J Biomech Eng</i>. 2012;134(1):011005. <span class="links"><a href="https://doi.org/10.1115/1.4005694" rel="noopener">DOI</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/22482660/" rel="noopener">PubMed 22482660</a></span></li>
+    </ol>
+    <p class="prose" id="refd"><b>[D]</b> Dataset, as documented in <code>datos/porcino_koria2020/FUENTE.txt</code>: Koria L, Mengoni M, Brockett C. (2020). Estimating tissue-level properties of porcine talar subchondral bone. Research Data Leeds Repository. <a href="https://doi.org/10.5518/787" rel="noopener">doi:10.5518/787</a> (CC BY 4.0).</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap cols">
+    <div>
+      <h2>License</h2>
+      <p>The source code is MIT (<a href="https://github.com/cgt1989/spinpy/blob/main/LICENSE" rel="noopener">LICENSE</a>). The Windows executable is GPL-3.0 because it includes PyQt5. morphoGen, used by the optional level-set foam family, is GPL-3.0-or-later.</p>
+      <p>Copyright (c) 2026 Carlos Gonzalez-Torres, Universidad de Valparaiso.</p>
+    </div>
+    <div>
+      <h2>Project</h2>
+      <ul>
+        <li><a href="https://github.com/cgt1989/spinpy" rel="noopener">Repository</a></li>
+        <li><a href="https://github.com/cgt1989/spinpy/releases" rel="noopener">Releases</a></li>
+        <li><a href="https://github.com/cgt1989/spinpy/issues" rel="noopener">Issues</a></li>
+        <li><a href="https://github.com/cgt1989/spinpy/blob/main/CITATION.cff" rel="noopener">CITATION.cff</a></li>
+        <li><a href="https://github.com/cgt1989/spinpy/blob/main/README.en.md" rel="noopener">README (English)</a> · <a href="https://github.com/cgt1989/spinpy/blob/main/README.md" rel="noopener">Español</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Documentation</h2>
+      <ul>
+        <li><a href="MANUAL_spinpy.pdf">Module manual (PDF, Spanish)</a></li>
+        <li><a href="https://github.com/cgt1989/spinpy/blob/main/docs/ARQUITECTURA.md" rel="noopener">Code map (Spanish)</a></li>
+        <li><a href="https://github.com/cgt1989/spinpy/blob/main/CONTRIBUTING.md" rel="noopener">Contributing</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/site.js" defer></script>
+</body>
+</html>

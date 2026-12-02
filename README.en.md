@@ -1,5 +1,5 @@
 <p align="right">
-  🌐 <a href="README.md">Español</a> · <b>English</b>
+  🌐 <a href="README.md">Español</a> · <b>English</b> · 🔗 <a href="https://cgt1989.github.io/spinpy/">Project website</a>
 </p>
 
 <p align="center">
