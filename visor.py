@@ -5997,7 +5997,7 @@ class Visor(QtWidgets.QMainWindow):
                     n=BW.shape[0], t=f"{time.time()-self._t0:.1f}",
                     ped=f"{100*info['rho_objetivo']:.0f}",
                     obt=f"{100*info['rho_obtenida']:.1f}",
-                    esq=info["esquema"]))
+                    esq=_(info["esquema"])))
             # Region degenerada de los conos (`grf.region_degenerada`): mover
             # los angulos ahi no cambia la estructura, y sin decirlo parece
             # que el deslizador no funciona.
@@ -6336,7 +6336,7 @@ class Visor(QtWidgets.QMainWindow):
         self._txt_voi_base = (
             f"<b>{self.VOI_nombre}</b><br>{VOI.shape[0]}x{VOI.shape[1]}x"
             f"{VOI.shape[2]} vox · {spacing[0]:.6f} mm/vox<br>"
-            f"{tam} mm · BV/TV crudo {bv_voi:.4f}"
+            f"{tam} mm · {_('BV/TV crudo')} {bv_voi:.4f}"
             + (f"<br><span style='color:#a33;'>{nota}</span>" if nota else ""))
         self.lab_voi.setText(self._txt_voi_base)
 
@@ -6558,7 +6558,7 @@ class Visor(QtWidgets.QMainWindow):
                        if m_s.get("modo") == "malla"
                        and np.isfinite(m_s.get("perdida_vs_mc_pct", np.nan))
                        else ""),
-                esq=info["esquema"], sem=self.spin_semilla.value()))
+                esq=_(info["esquema"]), sem=self.spin_semilla.value()))
 
     def _reconstruir_tabla(self):
         """Columnas segun las familias activas: el VOI y, por cada familia, su

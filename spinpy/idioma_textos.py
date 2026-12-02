@@ -21,6 +21,11 @@ Comprobar el estado:  python idioma_revisar.py
 """
 
 EN = {
+    # -- barra de estado y ficha del VOI --------------------------------------
+    "BV/TV crudo": "raw BV/TV",
+    "rechazo": "rejection",
+    "equitativo": "uniform",
+
 
     # -- ventana «Ajustar con todos los metodos»: metodos y resultados --------
     "Rapido (A+B)": "Fast (A+B)",

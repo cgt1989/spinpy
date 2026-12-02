@@ -156,7 +156,9 @@ resuelve permutando los ejes hasta parecerse a la fábrica del VOI.
 ## La aplicación en movimiento
 
 Las animaciones son capturas de la propia interfaz pulsando sus botones, y se
-regeneran con `python docs/media/hacer_medios.py`: no son maquetas.
+regeneran con `python docs/media/hacer_medios.py`: no son maquetas. Las imágenes fijas de esta
+sección salen de `python docs/media/hacer_capturas.py --idioma es`. Las dos
+usan el VOI porcino del repositorio (`datos/porcino_koria2020/`).
 
 ### 1 · Cargar una carpeta de TIFF y recortar el VOI
 
@@ -186,7 +188,26 @@ multipágina), se ajusta la microestructura por búsqueda escalonada y la tabla
 compara métrica a métrica el hueso con su candidato. Las dos vistas giran
 sincronizadas.
 
-<p align="center"><img src="docs/media/02_ajuste.gif" alt="Ajuste de un spinodoide a un VOI equino" width="100%"></p>
+<p align="center"><img src="docs/media/02_ajuste.gif" alt="Ajuste de un spinodoide a un VOI porcino" width="100%"></p>
+
+La misma ventana al terminar el ajuste y la medida (VOI porcino `VOI_C1`, 16 µm por vóxel). La tabla compara hueso y candidato métrica a métrica.
+
+<p align="center"><img src="docs/assets/img/app_ajustado_es.png" alt="Ventana principal tras un ajuste: el VOI a la izquierda, el spinodoide ajustado a la derecha y la tabla de métricas" width="100%"></p>
+
+**Ajustar con TODOS los métodos…** corre cada método de ajuste de las familias elegidas y los muestra lado a lado, con una pestaña por familia: la estructura en 3D, las métricas frente al VOI y el error de cada uno. Se conserva un método por familia y el resto se descarta. El error no es comparable entre métodos que usan distinto número de términos.
+
+<p align="center"><img src="docs/assets/img/app_metodos_comparativa_es.png" alt="Ventana que compara los métodos de ajuste lado a lado, con la estructura, las métricas y el error de cada uno" width="100%"></p>
+
+Con el selector de familia en **Todas**, el VOI y los tres candidatos ajustados están a la vista a la vez, con una columna de la tabla por familia.
+
+<p align="center"><img src="docs/assets/img/app_todas_es.png" alt="Ventana principal en modo Todas: el VOI y los candidatos spinodoide, dual-lattice y level-set foam ajustados a él" width="100%"></p>
+
+<details>
+<summary>El panel de mandos completo, de arriba abajo</summary>
+
+<p align="center"><img src="docs/assets/img/app_panel_es.png" alt="Panel de mandos de la aplicación, del VOI de referencia a la sección de lotes" width="330"></p>
+
+</details>
 
 ### 4 · Ensayar a compresión
 
