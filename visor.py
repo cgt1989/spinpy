@@ -6174,9 +6174,10 @@ class Visor(QtWidgets.QMainWindow):
                 nota = _("{p:.1f} % de la region cae fuera del volumen: el "
                          "BV/TV esta subestimado.").format(p=100 * e["fuera"])
             if cilindro:
-                nombre = (f"{self.VOI_nombre} · {dlg.etiqueta} cil r "
-                          f"{reg['radio_mm'] * 1000:.0f} µm, h "
-                          f"{reg['altura_mm'] * 1000:.0f} µm")
+                nombre = (f"{self.VOI_nombre} · {dlg.etiqueta} "
+                          + _("cil r {r} µm, h {h} µm").format(
+                              r=f"{reg['radio_mm'] * 1000:.0f}",
+                              h=f"{reg['altura_mm'] * 1000:.0f}"))
             else:
                 nombre = f"{self.VOI_nombre} · {dlg.etiqueta} {e['lado_vox']}³"
             pila = self._pila_param
@@ -6204,7 +6205,8 @@ class Visor(QtWidgets.QMainWindow):
                                dominio=e["dominio"],
                                region=reg if cilindro else None)
             self.VOI_contexto, self.VOI_recorte = ctx, rec
-            forma = (f"cilindro r {reg['radio_mm'] * 1000:.0f} µm"
+            forma = (_("cilindro r {r} µm").format(
+                         r=f"{reg['radio_mm'] * 1000:.0f}")
                      if cilindro else f"{e['lado_vox']}³ vox")
             self.statusBar().showMessage(
                 _("VOI recortado: {et}, {f}, BV/TV {b:.4f}. El volumen "

@@ -639,7 +639,9 @@ def hacer_gif(voi, idioma="es", pila=None, solo=None):
         g = Grabador(voi, idioma)
         try:
             with tempfile.TemporaryDirectory() as tmp:
-                g.recortar(pila or _pila_de_ejemplo(Path(tmp) / "pila"))
+                # La carpeta se ve en la ventana como nombre del VOI.
+                carpeta = "pila" if idioma == "es" else "tiff_stack"
+                g.recortar(pila or _pila_de_ejemplo(Path(tmp) / carpeta))
         finally:
             g.cerrar()
     if solo == "recorte":

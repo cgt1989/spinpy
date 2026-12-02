@@ -21,6 +21,9 @@ Comprobar el estado:  python idioma_revisar.py
 """
 
 EN = {
+    "cil r {r} µm, h {h} µm": "cyl r {r} µm, h {h} µm",
+    "cilindro r {r} µm": "cylinder r {r} µm",
+
     # -- barra de estado y ficha del VOI --------------------------------------
     "BV/TV crudo": "raw BV/TV",
     "rechazo": "rejection",
