@@ -72,6 +72,27 @@ def _textos_de_replicas():
     return fuera
 
 
+def _textos_de_metodos():
+    """Etiquetas y descripciones de los metodos de ajuste (`spinpy.metodos`).
+
+    La ventana «Ajustar con todos los metodos» las pasa a `_()` como
+    VARIABLE (salen del registro de cada familia), de modo que el analisis del
+    codigo no las ve. Se leen del propio registro.
+    """
+    try:
+        from spinpy.metodos import REGISTROS
+    except Exception:
+        return set()
+    fuera = set()
+    for reg in REGISTROS.values():
+        for m in reg.values():
+            for clave in ("etiqueta", "descripcion"):
+                v = m.get(clave)
+                if isinstance(v, str) and len(v) > 3:
+                    fuera.add(v)
+    return fuera
+
+
 def _literales(nodo):
     """Cadenas literales de un argumento, incluidas las de un `a if c else b`.
 
@@ -187,6 +208,7 @@ def main():
 
     usadas |= DINAMICAS
     usadas |= _textos_de_replicas()
+    usadas |= _textos_de_metodos()
     # Las etiquetas de los campos del analisis con cargas llegan a `_()` como
     # variable (`_(C.ETIQUETA_CAMPO[k])`): se leen de su tabla.
     try:

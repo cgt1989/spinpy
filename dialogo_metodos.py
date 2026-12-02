@@ -179,8 +179,8 @@ class DialogoMetodos(DialogoAjustable):
             fila += 1
             for c in self.claves[fam]:
                 m = self.registros[fam][c]
-                n_ = QtWidgets.QLabel(m["etiqueta"])
-                n_.setToolTip(m["descripcion"])
+                n_ = QtWidgets.QLabel(_(m["etiqueta"]))
+                n_.setToolTip(_(m["descripcion"]))
                 n_.setContentsMargins(14, 0, 0, 0)
                 b = QtWidgets.QProgressBar()
                 b.setRange(0, max(1, m["n_eval"]))
@@ -210,22 +210,24 @@ class DialogoMetodos(DialogoAjustable):
             b.setRange(0, n)
         b.setValue(i)
         self.etiquetas[(fam, clave)].setText(
-            "etapa %s — %d/%d" % (etapa, i, n))
+            _("etapa {e} — {i}/{n}").format(e=etapa, i=i, n=n))
 
     def _listo(self, fam, clave, r):
         self.resultados[fam][clave] = r
         b = self.barras[(fam, clave)]
         b.setValue(b.maximum())
         self.etiquetas[(fam, clave)].setText(
-            "<span style='color:#1a7f37'>listo — error %.5f, %.0f s</span>"
-            % (r["error"], r["tiempo_s"]))
+            "<span style='color:#1a7f37'>"
+            + _("listo — error {e}, {t} s").format(
+                e="%.5f" % r["error"], t="%.0f" % r["tiempo_s"])
+            + "</span>")
         self._quizas_terminar(fam)
 
     def _fallo(self, fam, clave, tb):
         self.resultados[fam][clave] = {
             "metodo": clave, "fallo": tb.strip().split("\n")[-1]}
         self.etiquetas[(fam, clave)].setText(
-            "<span style='color:#b62324'>fallo</span>")
+            "<span style='color:#b62324'>" + _("fallo") + "</span>")
         self.barras[(fam, clave)].setValue(0)
         self._quizas_terminar(fam)
 
@@ -359,11 +361,11 @@ class DialogoMetodos(DialogoAjustable):
         self.grupos[fam] = grupo
         for c in self.claves[fam]:
             r = resultados.get(c)
-            col = QtWidgets.QGroupBox(registro[c]["etiqueta"])
+            col = QtWidgets.QGroupBox(_(registro[c]["etiqueta"]))
             cl = QtWidgets.QVBoxLayout(col)
             if not r or r.get("fallo"):
                 cl.addWidget(QtWidgets.QLabel(
-                    "<span style='color:#b62324'>fallo</span><br>"
+                    "<span style='color:#b62324'>" + _("fallo") + "</span><br>"
                     + (r or {}).get("fallo", "")[:120]))
                 rej.addWidget(col)
                 continue
@@ -376,7 +378,7 @@ class DialogoMetodos(DialogoAjustable):
 
             f = por_metodo.get(c, {})
             t = QtWidgets.QTableWidget(len(COMPARADAS) + 1, 3)
-            t.setHorizontalHeaderLabels(["", "valor", "vs VOI"])
+            t.setHorizontalHeaderLabels(["", _("valor"), "vs VOI"])
             t.verticalHeader().setVisible(False)
             t.horizontalHeader().setSectionResizeMode(
                 QtWidgets.QHeaderView.Stretch)
@@ -384,7 +386,7 @@ class DialogoMetodos(DialogoAjustable):
             t.setItem(0, 0, QtWidgets.QTableWidgetItem("error"))
             t.setItem(0, 1, QtWidgets.QTableWidgetItem("%.5f" % r["error"]))
             t.setItem(0, 2, QtWidgets.QTableWidgetItem(
-                "%d term." % f.get("n_terminos", 0) if f.get("mecanico")
+                _("{n} term.").format(n=f.get("n_terminos", 0)) if f.get("mecanico")
                 else ""))
             for i, k in enumerate(COMPARADAS, start=1):
                 t.setItem(i, 0, QtWidgets.QTableWidgetItem(k))
@@ -410,18 +412,18 @@ class DialogoMetodos(DialogoAjustable):
                            + _("fase poro fragmentada: no es trabecula")
                            + "</span>")
             if (r.get("mecanico") or {}).get("traza"):
-                pie.append("desempate mecanico: "
-                           + ("reordeno" if r["mecanico"]["reordeno"]
-                              else "confirmo"))
+                pie.append(_("desempate mecanico: {r}").format(
+                    r=_("reordeno") if r["mecanico"]["reordeno"]
+                    else _("confirmo")))
             n = QtWidgets.QLabel("<br>".join(pie))
             n.setWordWrap(True)
             n.setStyleSheet("color:#666; font-size:10px;")
             cl.addWidget(n)
 
-            rb = QtWidgets.QRadioButton("Usar este")
+            rb = QtWidgets.QRadioButton(_("Usar este"))
             if mejor and c == mejor["metodo"]:
                 rb.setChecked(True)
-                rb.setText("Usar este (menor error)")
+                rb.setText(_("Usar este (menor error)"))
             rb.clave = c
             grupo.addButton(rb)
             cl.addWidget(rb)
