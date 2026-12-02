@@ -7,11 +7,11 @@ LO QUE SE VE ES LO QUE EL PROGRAMA HACE
   ventana. Si la interfaz cambia, se vuelve a ejecutar.
 
 Escribe en `docs/assets/img/` (los nombres de `docs/figs_guia/` se dejan como
-estan: son las capturas en espanol que usa el manual):
+estan: son las capturas que usa el manual). El sufijo es el idioma:
 
-    app_ajustado_en.png            ventana principal tras ajustar y medir
-    app_panel_en.png               el panel izquierdo completo, de arriba abajo
-    app_metodos_comparativa_en.png "Fit with ALL methods": comparativa por familia
+    app_ajustado_<idioma>.png            ventana principal tras ajustar y medir
+    app_panel_<idioma>.png               el panel izquierdo completo, de arriba abajo
+    app_metodos_comparativa_<idioma>.png "Ajustar con todos los metodos"
 
 Usa el VOI porcino de `datos/porcino_koria2020/` (CC BY 4.0), que esta en el
 repositorio, para que se puedan regenerar sin datos externos.
@@ -19,7 +19,8 @@ repositorio, para que se puedan regenerar sin datos externos.
 Uso (raiz del repositorio; en un servidor sin pantalla, bajo Xvfb con GLX):
 
     xvfb-run -a -s "-screen 0 1920x1200x24 +extension GLX" \\
-        python docs/media/hacer_capturas.py [--voi ruta.mat] [--solo ajustado]
+        python docs/media/hacer_capturas.py [--idioma es|en] [--voi ruta.mat] \\
+            [--solo ajustado|panel|metodos]
 """
 from pathlib import Path
 import argparse
@@ -46,7 +47,7 @@ def _a_pil(pix):
 
 
 class Captura:
-    def __init__(self, voi, ancho=1600, alto=940):
+    def __init__(self, voi, idioma="en", ancho=1600, alto=940):
         from PyQt5 import QtWidgets
         import visor
         pv.set_plot_theme("document")
@@ -54,7 +55,7 @@ class Captura:
         self.app = QtWidgets.QApplication.instance() or \
             QtWidgets.QApplication(sys.argv)
         v = visor.Visor()
-        v.cambiar_idioma("en", guardar=False)
+        v.cambiar_idioma(idioma, guardar=False)
         v._mostrar = lambda d: (None if callable(d) else d.deleteLater())
         v._confirmar_orientacion = lambda: True
         v.resize(ancho, alto)
@@ -62,7 +63,7 @@ class Captura:
         v.show()
         v.raise_()
         v.activateWindow()
-        self.v, self.voi = v, str(voi)
+        self.v, self.voi, self.idioma = v, str(voi), idioma
         self.esperar(2.0)
 
     def esperar(self, minimo=0.2):
@@ -93,7 +94,7 @@ class Captura:
         print(f"ajuste y medida: {time.time() - t0:.0f} s")
 
     def ajustado(self):
-        self.ventana().save(SALIDA / "app_ajustado_en.png", optimize=True)
+        self.ventana().save(SALIDA / f"app_ajustado_{self.idioma}.png", optimize=True)
 
     def panel(self):
         """El contenido del panel de mandos, sin recortar por el desplazamiento."""
@@ -101,7 +102,7 @@ class Captura:
         w = sa.widget()
         w.adjustSize()
         self.esperar(0.3)
-        _a_pil(w.grab()).save(SALIDA / "app_panel_en.png", optimize=True)
+        _a_pil(w.grab()).save(SALIDA / f"app_panel_{self.idioma}.png", optimize=True)
 
     def metodos(self, claves=None, espera_max=5400):
         """Abre `Fit with ALL methods` con las familias activas y captura la
@@ -122,7 +123,7 @@ class Captura:
                 time.sleep(0.05)
             self.esperar(3.0)
             hecho["d"] = d
-            self.ventana(d).save(SALIDA / "app_metodos_comparativa_en.png",
+            self.ventana(d).save(SALIDA / f"app_metodos_comparativa_{self.idioma}.png",
                                  optimize=True)
             return self.QtWidgets.QDialog.Rejected     # no se elige nada
 
@@ -137,11 +138,12 @@ class Captura:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--voi", default=str(VOI_DEFECTO))
+    ap.add_argument("--idioma", choices=["es", "en"], default="en")
     ap.add_argument("--solo", choices=["ajustado", "panel", "metodos"],
                     default=None)
     a = ap.parse_args()
     SALIDA.mkdir(parents=True, exist_ok=True)
-    c = Captura(a.voi)
+    c = Captura(a.voi, a.idioma)
     try:
         if a.solo in (None, "ajustado", "panel"):
             c.preparar()
