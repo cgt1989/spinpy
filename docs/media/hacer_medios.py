@@ -29,9 +29,10 @@ Uso (desde la raiz del repositorio):
 ingles por su propio `cambiar_idioma` (sin guardarlo en QSettings). El giro
 de la cabecera no lleva texto y es el mismo para los dos README.
 
-El GIF de ajuste necesita un VOI; por defecto busca
-`../H4/Segmentadas/VOI_proximal_cubico.vtk` y se puede pasar otro con
-`--voi ruta.vtk`.
+Los GIF de ajuste y mecanica usan por defecto el VOI porcino
+`datos/porcino_koria2020/VOI_C1.mat` (CC BY 4.0), que esta en el repositorio;
+se puede pasar otro con `--voi ruta.vtk`. Las capturas estaticas de la web y
+de los README las hace `docs/media/hacer_capturas.py`.
 
 El GIF de recorte (`00_recorte.gif`) parte de una CARPETA DE TIFF. Si no se
 pasa `--pila carpeta`, la escribe el propio script con las rebanadas del VOI
@@ -56,7 +57,7 @@ from spinpy import (generar_dual_lattice, generar_level_set,  # noqa: E402
                     generar_mascara, leer_voi)
 from visor import malla_de_mascara                                  # noqa: E402
 
-VOI_DEFECTO = RAIZ.parent / "H4" / "Segmentadas" / "VOI_proximal_cubico.vtk"
+VOI_DEFECTO = RAIZ / "datos" / "porcino_koria2020" / "VOI_C1.mat"
 
 FONDO = (22, 24, 28)          # el negro de la tesela del icono, algo azulado
 TINTA = (236, 236, 236)
@@ -631,13 +632,22 @@ def _pila_de_ejemplo(destino):
 
 def hacer_gif(voi, idioma="es", pila=None, solo=None):
     import tempfile
+    # Una ventana nueva por grupo de escenas: tras el recorte queda cargado el
+    # cilindro en el panel del VOI, y la exploracion del espacio de diseno
+    # debe empezar con la ventana como la abre quien arranca la aplicacion.
+    if solo in (None, "recorte"):
+        g = Grabador(voi, idioma)
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                # La carpeta se ve en la ventana como nombre del VOI.
+                carpeta = "pila" if idioma == "es" else "tiff_stack"
+                g.recortar(pila or _pila_de_ejemplo(Path(tmp) / carpeta))
+        finally:
+            g.cerrar()
+    if solo == "recorte":
+        return
     g = Grabador(voi, idioma)
     try:
-        if solo in (None, "recorte"):
-            with tempfile.TemporaryDirectory() as tmp:
-                g.recortar(pila or _pila_de_ejemplo(Path(tmp) / "pila"))
-        if solo == "recorte":
-            return
         g.explorar()
         if g.ajustar():
             g.mecanica()

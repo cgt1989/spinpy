@@ -21,6 +21,72 @@ Comprobar el estado:  python idioma_revisar.py
 """
 
 EN = {
+    "cil r {r} µm, h {h} µm": "cyl r {r} µm, h {h} µm",
+    "cilindro r {r} µm": "cylinder r {r} µm",
+
+    # -- barra de estado y ficha del VOI --------------------------------------
+    "BV/TV crudo": "raw BV/TV",
+    "rechazo": "rejection",
+    "equitativo": "uniform",
+
+
+    # -- ventana «Ajustar con todos los metodos»: metodos y resultados --------
+    "Rapido (A+B)": "Fast (A+B)",
+    "Completo (A+B+C)": "Full (A+B+C)",
+    "Completo + desempate mecanico": "Full + mechanical tie-break",
+    "Completo, muestreo equitativo": "Full, uniform sampling",
+    "Rapido (A+B+D)": "Fast (A+B+D)",
+    "Completo (A-F)": "Full (A-F)",
+    "Rejilla gruesa de densidad y numero de onda, y 4 presets de angulos. "
+    "Sin refinado. Es el que se usa cuando hacen falta muchos ajustes.":
+        "Coarse grid of density and wave number, and 4 angle presets. No "
+        "refinement. It is the one to use when many fits are needed.",
+    "Rejilla fina, 14 presets de angulos y etapa de refinado. Es el "
+    "metodo de referencia del proyecto.":
+        "Fine grid, 14 angle presets and a refinement stage. It is the "
+        "reference method of the project.",
+    "Como el completo y ademas reordena los mejores candidatos "
+    "homogeneizando cada uno, para que no gane uno que reproduce la "
+    "morfometria pero no la rigidez. Es el mas lento con diferencia.":
+        "Like the full method, and it also reorders the best candidates by "
+        "homogenising each one, so that a candidate that reproduces the "
+        "morphometry but not the stiffness does not win. It is by far the "
+        "slowest.",
+    "Igual que el completo pero repartiendo las ondas a partes iguales "
+    "entre los conos, en vez de por rechazo. Con conos desiguales da "
+    "anisotropias distintas para los mismos angulos.":
+        "Like the full method, but dividing the waves equally among the "
+        "cones instead of by rejection. With unequal cones it gives "
+        "different anisotropies for the same angles.",
+    "Rejilla gruesa de densidad y celdas alrededor de la estimacion desde "
+    "el Tb.N del VOI, y 7 presets de estiramiento. Sin refinado.":
+        "Coarse grid of density and cells around the estimate from the VOI "
+        "Tb.N, and 7 stretch presets. No refinement.",
+    "Rejilla fina de densidad y celdas, 23 presets de estiramiento "
+    "(axiales hasta x3 y triaxiales) y etapa de refinado.":
+        "Fine grid of density and cells, 23 stretch presets (axial up to x3 "
+        "and triaxial) and a refinement stage.",
+    "Cuatro tamanos de celda, 7 presets de estiramiento y una rejilla "
+    "reducida de forma (curvatura y nodos). Sin refinado.":
+        "Four cell sizes, 7 stretch presets and a reduced shape grid "
+        "(curvature and nodes). No refinement.",
+    "Seis tamanos, 23 presets de estiramiento, rejilla de forma de 5 "
+    "curvaturas por 4 engrosamientos de nodo, reajuste del tamano y "
+    "afinado de la forma. La densidad queda fija al BV/TV medido.":
+        "Six sizes, 23 stretch presets, a shape grid of 5 curvatures by 4 "
+        "node thickenings, a size readjustment and a shape fine-tuning. The "
+        "density stays fixed at the measured BV/TV.",
+    "valor": "value",
+    "{n} term.": "{n} terms",
+    "fallo": "failed",
+    "desempate mecanico: {r}": "mechanical tie-break: {r}",
+    "reordeno": "reordered",
+    "confirmo": "confirmed",
+    "Usar este": "Use this one",
+    "Usar este (menor error)": "Use this one (lowest error)",
+    "etapa {e} — {i}/{n}": "stage {e} — {i}/{n}",
+    "listo — error {e}, {t} s": "done — error {e}, {t} s",
+
 
     # -- procedencia, objetivo e incertidumbre -----------------------------
     "thetas en la region degenerada: la estructura es la isotropa (90, 90, "

@@ -44,6 +44,7 @@ MARCADOR = re.compile(r"\{([a-zA-Z_][a-zA-Z_0-9]*)")
 DINAMICAS = {
     "malla", "voxel",        # `_(self._modo_medida())` en la barra de estado
     "inicial",               # `_(f['fase'])` en la tabla de DialogoSimulacion
+    "rechazo", "equitativo", # `_(info["esquema"])` en la barra de estado
     # Nombres de los motores FEM: los combos y casillas solo muestran los
     # INSTALADOS, asi que en un equipo sin alguno su nombre no aparece.
     "App (spinpy)", "NGSolve", "FEniCSx", "scikit-fem", "SfePy",
@@ -69,6 +70,27 @@ def _textos_de_replicas():
             v = r.get(clave)
             if isinstance(v, str) and len(v) > 3:
                 fuera.add(v)
+    return fuera
+
+
+def _textos_de_metodos():
+    """Etiquetas y descripciones de los metodos de ajuste (`spinpy.metodos`).
+
+    La ventana «Ajustar con todos los metodos» las pasa a `_()` como
+    VARIABLE (salen del registro de cada familia), de modo que el analisis del
+    codigo no las ve. Se leen del propio registro.
+    """
+    try:
+        from spinpy.metodos import REGISTROS
+    except Exception:
+        return set()
+    fuera = set()
+    for reg in REGISTROS.values():
+        for m in reg.values():
+            for clave in ("etiqueta", "descripcion"):
+                v = m.get(clave)
+                if isinstance(v, str) and len(v) > 3:
+                    fuera.add(v)
     return fuera
 
 
@@ -187,6 +209,7 @@ def main():
 
     usadas |= DINAMICAS
     usadas |= _textos_de_replicas()
+    usadas |= _textos_de_metodos()
     # Las etiquetas de los campos del analisis con cargas llegan a `_()` como
     # variable (`_(C.ETIQUETA_CAMPO[k])`): se leen de su tabla.
     try:

@@ -5997,7 +5997,7 @@ class Visor(QtWidgets.QMainWindow):
                     n=BW.shape[0], t=f"{time.time()-self._t0:.1f}",
                     ped=f"{100*info['rho_objetivo']:.0f}",
                     obt=f"{100*info['rho_obtenida']:.1f}",
-                    esq=info["esquema"]))
+                    esq=_(info["esquema"])))
             # Region degenerada de los conos (`grf.region_degenerada`): mover
             # los angulos ahi no cambia la estructura, y sin decirlo parece
             # que el deslizador no funciona.
@@ -6174,9 +6174,10 @@ class Visor(QtWidgets.QMainWindow):
                 nota = _("{p:.1f} % de la region cae fuera del volumen: el "
                          "BV/TV esta subestimado.").format(p=100 * e["fuera"])
             if cilindro:
-                nombre = (f"{self.VOI_nombre} · {dlg.etiqueta} cil r "
-                          f"{reg['radio_mm'] * 1000:.0f} µm, h "
-                          f"{reg['altura_mm'] * 1000:.0f} µm")
+                nombre = (f"{self.VOI_nombre} · {dlg.etiqueta} "
+                          + _("cil r {r} µm, h {h} µm").format(
+                              r=f"{reg['radio_mm'] * 1000:.0f}",
+                              h=f"{reg['altura_mm'] * 1000:.0f}"))
             else:
                 nombre = f"{self.VOI_nombre} · {dlg.etiqueta} {e['lado_vox']}³"
             pila = self._pila_param
@@ -6204,7 +6205,8 @@ class Visor(QtWidgets.QMainWindow):
                                dominio=e["dominio"],
                                region=reg if cilindro else None)
             self.VOI_contexto, self.VOI_recorte = ctx, rec
-            forma = (f"cilindro r {reg['radio_mm'] * 1000:.0f} µm"
+            forma = (_("cilindro r {r} µm").format(
+                         r=f"{reg['radio_mm'] * 1000:.0f}")
                      if cilindro else f"{e['lado_vox']}³ vox")
             self.statusBar().showMessage(
                 _("VOI recortado: {et}, {f}, BV/TV {b:.4f}. El volumen "
@@ -6336,7 +6338,7 @@ class Visor(QtWidgets.QMainWindow):
         self._txt_voi_base = (
             f"<b>{self.VOI_nombre}</b><br>{VOI.shape[0]}x{VOI.shape[1]}x"
             f"{VOI.shape[2]} vox · {spacing[0]:.6f} mm/vox<br>"
-            f"{tam} mm · BV/TV crudo {bv_voi:.4f}"
+            f"{tam} mm · {_('BV/TV crudo')} {bv_voi:.4f}"
             + (f"<br><span style='color:#a33;'>{nota}</span>" if nota else ""))
         self.lab_voi.setText(self._txt_voi_base)
 
@@ -6558,7 +6560,7 @@ class Visor(QtWidgets.QMainWindow):
                        if m_s.get("modo") == "malla"
                        and np.isfinite(m_s.get("perdida_vs_mc_pct", np.nan))
                        else ""),
-                esq=info["esquema"], sem=self.spin_semilla.value()))
+                esq=_(info["esquema"]), sem=self.spin_semilla.value()))
 
     def _reconstruir_tabla(self):
         """Columnas segun las familias activas: el VOI y, por cada familia, su

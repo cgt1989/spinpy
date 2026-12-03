@@ -153,7 +153,9 @@ VOI's fabric.
 
 The animations are screen captures of the interface itself pressing its own
 buttons, and they are regenerated with
-`python docs/media/hacer_medios.py --idioma en`: they are not mock-ups.
+`python docs/media/hacer_medios.py --idioma en`: they are not mock-ups. The still
+images of this section come from `python docs/media/hacer_capturas.py --idioma en`.
+Both use the porcine VOI of the repository (`datos/porcino_koria2020/`).
 
 ### 1 · Loading a folder of TIFFs and cropping the VOI
 
@@ -182,7 +184,26 @@ The VOI is loaded (`.vtk`, `.mat`, a folder of TIFF slices or a multipage
 TIFF), the microstructure is fitted by a staged search, and the table
 compares bone and candidate metric by metric. Both views rotate in sync.
 
-<p align="center"><img src="docs/media/02_ajuste_en.gif" alt="Fitting a spinodoid to an equine VOI" width="100%"></p>
+<p align="center"><img src="docs/media/02_ajuste_en.gif" alt="Fitting a spinodoid to a porcine VOI" width="100%"></p>
+
+The same window once the fit and the measurement are done (porcine VOI `VOI_C1`, 16 µm per voxel). The table compares bone and candidate metric by metric.
+
+<p align="center"><img src="docs/assets/img/app_ajustado_en.png" alt="Main window after a fit: the VOI on the left, the fitted spinodoid on the right and the table of metrics" width="100%"></p>
+
+**Fit with ALL methods…** runs every fitting method of the chosen families and shows them side by side, with one tab per family: the 3D structure, the metrics against the VOI and the error of each one. One method is kept per family and the rest are discarded. The error is not comparable between methods that use a different number of terms.
+
+<p align="center"><img src="docs/assets/img/app_metodos_comparativa_en.png" alt="Dialog that compares the fitting methods side by side, with the structure, the metrics and the error of each" width="100%"></p>
+
+With the family selector on **All**, the VOI and the three fitted candidates are on screen at once, with one column of the table per family.
+
+<p align="center"><img src="docs/assets/img/app_todas_en.png" alt="Main window in All mode: the VOI and the spinodoid, dual-lattice and level-set foam candidates fitted to it" width="100%"></p>
+
+<details>
+<summary>The whole control panel, from top to bottom</summary>
+
+<p align="center"><img src="docs/assets/img/app_panel_en.png" alt="Control panel of the application, from the reference VOI to the batch section" width="330"></p>
+
+</details>
 
 ### 4 · Compression testing
 
